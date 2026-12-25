@@ -2,7 +2,7 @@
 
 For whoever picks this up. Read it first, then `plans.md`.
 
-**It works on the PC, and builds for the board. It has never been on the board.** It is an Atari 130XE, or a 65XE, 800XL, 600XL, 1200XL, 800, 400 or XEGS. All of them start. Sixteen games start from disks and cartridges, as far as their titles or demonstrations. None has been played yet, and it hasn't been compared with MAME.
+**It works on the PC, and builds for the board. It has never been on the board.** It is an Atari 130XE, or a 65XE, 800XL, 600XL, 1200XL, 800, 400 or XEGS. All of them start. 25 games have been played, and 16 more started : see `../validation.md`. Nobody has listened to it.
 
 ## The rules
 
@@ -13,5 +13,7 @@ For whoever picks this up. Read it first, then `plans.md`.
 
 ## Traps
 
+- WSYNC is to the cycle. Dimension X and Mail Order Monsters show at once if it is one out.
+- MAME's Atari draws by the line, so it is no guide to what happens in the middle of one.
 - Don't run two builds in this directory at once : they write over each other.
 - `7z` can't read some of the owner's archive. `unrar` can.

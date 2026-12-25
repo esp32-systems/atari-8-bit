@@ -20,7 +20,7 @@ It needs a C compiler, CMake and SDL3. `build/atari8 --help` lists the options.
 | `-program <path>` | A program or cartridge on the storage |
 | `-a` `-b` `-c` `-d` `<path>` | A disk on the storage, in drive 1 to 4 |
 | `-artifacts` `-artifacts2` | The colours that an NTSC television makes of high resolution, which Choplifter, Drol and others are drawn for. The second has them the other way round |
-| `-realdisk` | Disks at their real speed. A few games need it |
+| `-realdisk` | Disks at their real speed. Some games have loaders of their own, which always go at that speed |
 | `-turbo` | The 6502 as fast as it will go |
 | `-speed <n>` | Times real speed, 1 to 16. 0 is flat out |
 | `-type <text>` | Type it when BASIC is ready. `\n` is RETURN |
