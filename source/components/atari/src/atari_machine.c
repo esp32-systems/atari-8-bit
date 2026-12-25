@@ -28,6 +28,7 @@
 #define LINES_NTSC      (262)
 #define LINES_PAL       (312)
 #define DRAW_LATE       (2)                                                         // Colour clocks from the cycle a register is written in, to it being seen
+#define XEGS_BASIC      (0x2000)                                                    // Where that is in its ROM
 #define OPTION_FRAMES   (90)                                                        // How long it is held, to start without BASIC
 #define TURBO_LEAST     (2)                                                         // Times as fast
 #define TURBO_MOST      (64)
@@ -120,7 +121,8 @@ static void _Joysticks(void) {
     atari.pia.in[PIA_A] = (uint8_t)~((KEYGetPad(0) & 15) | ((KEYGetPad(1) & 15) << 4));
     atari.pia.in[PIA_B] = isXL ? 0xFF : (uint8_t)~((KEYGetPad(2) & 15) | ((KEYGetPad(3) & 15) << 4));
     for (int i = 0;i < 4;i++) atari.gtia.trigger[i] = (KEYGetPad(i) & PAD_FIRE) ? 0 : 1;
-    if (isXL) { atari.gtia.trigger[2] = 1;atari.gtia.trigger[3] = MEMHasCartridge(); } // (That one says if there is a cartridge.)
+    if (isXL) { atari.gtia.trigger[2] = atari.model != MODEL_XEGS || hasBASIC;      // (The XEGS has a keyboard : without one it starts its game.)
+        atari.gtia.trigger[3] = MEMHasCartridge(); } // (That one says if there is a cartridge.)
 }
 
 uint8_t KEEPINRAM(ATAReadChip)(uint16_t a,int left) {
@@ -293,4 +295,7 @@ bool ATAInitialise(void) { return MEMInitialise() && POKInitialise() && VIDIniti
  * @param[in]  files  They are in ATARIROM's order, and stay where they are
  */
 void ATASetROMs(const ROMFILE *files) { memcpy(roms,files,sizeof(roms)); }
-const uint8_t *ATAGetROM(int rom) { return roms[rom].data; }
+const uint8_t *ATAGetROM(int rom) {
+    if (rom == ROM_BASIC_C && roms[rom].data == NULL && roms[ROM_XEGS].data != NULL) return roms[ROM_XEGS].data + XEGS_BASIC; // The XEGS's has it too.
+    return roms[rom].data;
+}

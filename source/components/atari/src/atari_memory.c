@@ -15,7 +15,7 @@
 //          $4000-$7FFF     RAM, or one of the 130XE's four other banks
 //          $5000-$57FF     RAM, or the self test, which is in the OS's ROM behind the chips
 //          $8000-$9FFF     RAM, or the other half of a cartridge
-//          $A000-$BFFF     RAM, or BASIC, or a cartridge
+//          $A000-$BFFF     RAM, or BASIC, or a cartridge, or the XEGS's game
 //          $C000-$CFFF     The OS, or RAM. Nothing, on a 400 or 800
 //          $D000-$D7FF     The chips
 //          $D800-$FFFF     The OS, or RAM
@@ -49,6 +49,7 @@
 #define PORT_NO_BASIC   (0x02)
 #define PORT_NO_CPU     (0x10)
 #define PORT_NO_ANTIC   (0x20)
+#define PORT_NO_GAME    (0x40)                                                      // The XEGS's
 #define PORT_NO_TEST    (0x80)
 
 ATARIMEMORY atariMemory;
@@ -60,7 +61,7 @@ static uint8_t *writePage[PAGES];
 static const uint8_t *anticPage[PAGES];
 static uint8_t nowhere[PAGES],empty[PAGES],trapped[PAGES];
 static const uint8_t *osPage[PAGES - OS];                                           // The OS's ROM. Those at CHIPS are the self test. NULL : none
-static const uint8_t *basic,*cartridge[2];
+static const uint8_t *basic,*game,*cartridge[2];
 static bool isTrapOn = false;
 
 bool MEMInitialise(void) {
@@ -106,6 +107,7 @@ static void KEEPINRAM(_Map)(void) {
         if (p >= RIGHT_CARTRIDGE && p < LEFT_CARTRIDGE && cartridge[0] != NULL) rom = cartridge[0] + (p - RIGHT_CARTRIDGE) * 256;
         if (p >= LEFT_CARTRIDGE && p < OS) {
             if (cartridge[1] != NULL) rom = cartridge[1] + (p - LEFT_CARTRIDGE) * 256;
+            else if (game != NULL && (port & PORT_NO_BASIC) && !(port & PORT_NO_GAME)) rom = game + (p - LEFT_CARTRIDGE) * 256;
             else if (basic != NULL && !(m->isXL && (port & PORT_NO_BASIC))) rom = basic + (p - LEFT_CARTRIDGE) * 256;
         }
         if (p >= CHIPS && p < CHIPS_END) { readPage[p] = fetchPage[p] = anticPage[p] = NULL;writePage[p] = NULL;continue; }
@@ -150,7 +152,7 @@ void MEMReset(void) {
             break;
         default:            _SetOS(0xC0,ROM_XL,0x4000);break;
     }
-    basic = NULL;
+    basic = NULL;game = (atari.model == MODEL_XEGS) ? ATAGetROM(ROM_XEGS) : NULL;
     const bool isXE = atari.model == MODEL_130XE || atari.model == MODEL_65XE || atari.model == MODEL_XEGS;
     if (ATAGetModelInfo(atari.model)->hasBASIC || ATAHasBASIC()) {
         static const int best[2][3] = { { ROM_BASIC_B,ROM_BASIC_C,ROM_BASIC_A },{ ROM_BASIC_C,ROM_BASIC_B,ROM_BASIC_A } };
