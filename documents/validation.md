@@ -19,7 +19,7 @@ These were got into play, and answered the joystick or keys.
 
 ## On the board
 
-The owner tried Dimension X and Ballblazer on the Olimex board, and both seemed all right. BASIC runs there at 60 frames a second, with 52% of core 0. The games' speed hasn't been measured.
+The owner tried these on the Olimex board, and they work : Dimension X and Ballblazer (disks), Joust (a cartridge), and the Ultima II pinball table (a `.xex` program). BASIC runs there at 60 frames a second, with 52% of core 0. The games' speed hasn't been measured.
 
 ## Started
 
