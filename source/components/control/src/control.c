@@ -41,6 +41,8 @@
 //      TURBO [<n>]                 OK <n> : the 6502's, 0 or 1
 //      TYPE <text>                 Type it. $81 to $9A are CTRL and a letter
 //      JOYSTICK <n> <bits>         Hold a joystick, 1 to 4
+//      TAPE [<name>]               OK <percent> <name> : the tape and where it is, or put one in (empty, if there isn't one), or -
+//      REWIND
 //      PROGRAM [<name>]            OK <name> : the program or cartridge, or put one in, or - for none
 //      DISK <drive> [<name>]       OK <name> : what is in a drive (0 to 3), or put one in, or - for none
 //      PAUSE, RESUME               Stop and start the Atari
@@ -414,6 +416,17 @@ static void _Disk(void) {
     _AddHex((const uint8_t *)DSKWhere(drive),strlen(DSKWhere(drive)));
 }
 
+static void _Tape(void) {
+    char name[FS_MAXFILENAMESIZE+1];
+    if (argumentCount > 1) {
+        if (!_Name(1,name)) { _Error("open",0);return; }
+        if (strcmp(name,"-") == 0) name[0] = '\0';
+        if (!TPEInsert(name) && !TPENew(name)) { _Error("open",0);return; }
+    }
+    _Reply("OK");_AddText(" %X ",TPEPercent());
+    _AddHex((const uint8_t *)TPEWhere(),strlen(TPEWhere()));
+}
+
 static void _Program(void) {
     char name[FS_MAXFILENAMESIZE+1];
     if (argumentCount > 1 && (!_Name(1,name) || !PRGInsert((strcmp(name,"-") == 0) ? "" : name))) { _Error("open",0);return; }
@@ -534,6 +547,8 @@ static void _Execute(void) {
     else if (strcmp(word,"CONSOLE") == 0) _Console();
     else if (strcmp(word,"RESET") == 0) _Reset();
     else if (strcmp(word,"DISK") == 0) _Disk();
+    else if (strcmp(word,"TAPE") == 0) _Tape();
+    else if (strcmp(word,"REWIND") == 0) { TPERewind();_Reply("OK"); }
     else if (strcmp(word,"PROGRAM") == 0) _Program();
     else if (strcmp(word,"CHIPS") == 0) _Chips();
     else if (strcmp(word,"PAUSE") == 0) { ATAPause(true);ATADrawNextFrame();_Reply("OK"); }

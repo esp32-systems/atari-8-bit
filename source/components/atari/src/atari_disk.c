@@ -34,6 +34,7 @@
 #define DISK_MOST       (16 * 1024 * 1024)
 #define SAVE_FRAMES     (60)                                                        // It is written when there has been nothing for this long.
 
+#define RECORDER        (0x60)                                                      // What the OS calls the cassette
 #define FIRST_DRIVE     (0x31)                                                      // On the serial port
 #define ACKNOWLEDGE     ('A')
 #define REFUSE          ('N')
@@ -179,6 +180,12 @@ static void _Write(DISK *d,uint8_t command,int sector,const uint8_t *from) {
 //
 // *******************************************************************************************
 
+uint8_t DSKSum(const uint8_t *p,int count) {                                   // With its carries added in
+    int sum = 0;
+    while (count-- > 0) { sum += *p++;if (sum > 0xFF) sum -= 0xFF; }
+    return sum;
+}
+
 static void _Return(uint8_t status) {                                               // From SIOV, with what it leaves
     MEMPoke(DCB + 3,status);
     cpu6502.y = status;
@@ -200,6 +207,10 @@ bool DSKTrapped(void) {
     for (int i = 0;i < 12;i++) block[i] = MEMPeek(DCB + i);
     const int drive = block[0] + block[1] - 1 - FIRST_DRIVE,sector = block[10] | (block[11] << 8);
     const uint16_t buffer = block[4] | (block[5] << 8);
+    if (block[0] == RECORDER && isFast) {
+        const int count = block[8] | (block[9] << 8),status = (block[3] & 0x80) ? TPEWrite(buffer,count) : TPERead(buffer,count);
+        if (status >= 0) { _Return(status);return true; }
+    }
     if (drive == 0 && PRGIsProgram() && block[2] != 'S') { PRGStart();return true; }
     if (drive == 0 && PRGIsProgram()) { _Return(STATUS_OK);return true; }
     if (!isFast || drive < 0 || drive >= ATARI_DRIVES || disks[drive].data == NULL) { // Not one here : the OS does it itself.
@@ -242,12 +253,6 @@ static int gapAt = -1;                                                          
 static int64_t gap = 0;                                                             // of this long.
 static bool isCommand = false;
 
-static uint8_t _Sum(const uint8_t *p,int count) {                                   // With its carries added in
-    int sum = 0;
-    while (count-- > 0) { sum += *p++;if (sum > 0xFF) sum -= 0xFF; }
-    return sum;
-}
-
 static void _Send(int64_t at,int count,int gapBefore,int64_t gapTime) {
     outCount = count;outAt = 0;outTime = at + BYTE_CYCLES;gapAt = gapBefore;gap = gapTime;
 }
@@ -264,7 +269,7 @@ static void _Command(int64_t at) {
     state = IDLE;
     memcpy(frame,in,FRAME);
     const int drive = frame[0] - FIRST_DRIVE;
-    if (drive < 0 || drive >= ATARI_DRIVES || disks[drive].data == NULL || _Sum(frame,4) != frame[4]) return; // Not for one of these
+    if (drive < 0 || drive >= ATARI_DRIVES || disks[drive].data == NULL || DSKSum(frame,4) != frame[4]) return; // Not for one of these
     DISK *d = &disks[drive];
     bool isWrite;
     const int sector = frame[2] | (frame[3] << 8),length = _Length(d,frame[1],sector,&isWrite);
@@ -272,7 +277,7 @@ static void _Command(int64_t at) {
     if (length < 0) { _Send(at + US(1000),1,-1,0);state = SENDING;return; }
     if (isWrite) { inWanted = length + 1;inCount = 0;_Send(at + US(1000),1,-1,0);state = WANTS_DATA;return; }
     out[1] = COMPLETE;
-    _Read(d,frame[1],sector,out + 2);out[2 + length] = _Sum(out + 2,length);
+    _Read(d,frame[1],sector,out + 2);out[2 + length] = DSKSum(out + 2,length);
     _Send(at + US(1000),length + 3,1,US(3000));
     state = SENDING;
 }
@@ -287,7 +292,7 @@ void DSKSent(uint8_t d,int64_t at,int bitCycles) {
     } else if (state == WANTS_DATA) {
         in[inCount++] = d;
         if (inCount < inWanted) return;
-        const bool ok = _Sum(in,inWanted - 1) == in[inWanted - 1];
+        const bool ok = DSKSum(in,inWanted - 1) == in[inWanted - 1];
         if (ok) _Write(&disks[frame[0] - FIRST_DRIVE],frame[1],frame[2] | (frame[3] << 8),in);
         out[0] = ok ? ACKNOWLEDGE : REFUSE;out[1] = COMPLETE;
         _Send(at + US(1000),ok ? 2 : 1,1,US(3000));

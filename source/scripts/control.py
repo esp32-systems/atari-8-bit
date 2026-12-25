@@ -457,6 +457,8 @@ def Main():
                                 + go together
   sound                         what was played in the last 10ms
   turbo [n]                     the 6502's (0 or 1)
+  tape [name | -]               what tape is in, or change it (a new one, if it isn't there)
+  rewind                        the tape
   program [name | -]            what program or cartridge is in, or change it (- for none)
   disk [drive] [name | -]       what is in the drives (a to d), or change it
   pause / resume                stop and start it
@@ -590,6 +592,13 @@ def Run(link,words,args):
     elif command == "turbo":
         Need(words,0,1,"turbo [0|1]")
         print("turbo" if link.Command("TURBO",*words) == "1" else "real")
+    elif command == "tape":
+        Need(words,0,1,"tape [name | -]")
+        at,name = (link.Command("TAPE",*[ Name(w) for w in words ],timeout = 60).split(" ") + [""])[:2]
+        print("{0}, at {1}%".format(bytes.fromhex(name).decode("utf-8") or "No tape",int(at,16)))
+    elif command == "rewind":
+        Need(words,0,0,"rewind")
+        link.Command("REWIND")
     elif command == "program":
         Need(words,0,1,"program [name | -]")
         print(bytes.fromhex(link.Command("PROGRAM",*[ Name(w) for w in words ],timeout = 60)).decode("utf-8") or "None")

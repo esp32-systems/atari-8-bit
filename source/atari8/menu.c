@@ -77,7 +77,7 @@ static int selected = 0;
 static uint8_t keyQueue[KEYS];                                                      // From the keyboard's handler
 static uint32_t keysIn = 0,keysOut = 0;
 static bool browsing = false;                                                       // Choosing a file
-static int browsingFor = 0;                                                         // A drive, 0 to 3, or PROGRAM
+static int browsingFor = 0;                                                         // A drive, 0 to 3, or one of the next two
 static ENTRY *entries = NULL;                                                       // What is in the directory
 static int entryCount,entry,top;                                                    // How many, the one chosen, the first shown
 static char directory[FS_MAXFILENAMESIZE+1] = "";                                   // Where it is looking
@@ -118,6 +118,9 @@ static void _DiskC(char *buffer,int size) { _DiskIn(2,buffer,size); }
 static void _DiskD(char *buffer,int size) { _DiskIn(3,buffer,size); }
 
 static void _Program(char *buffer,int size) { snprintf(buffer,size,"%s",PRGWhere()[0] ? _Last(PRGWhere()) : "None"); }
+static void _Tape(char *buffer,int size) { if (TPEWhere()[0]) snprintf(buffer,size,"%s, %d%%",_Last(TPEWhere()),TPEPercent()); else snprintf(buffer,size,"None"); }
+static void _Rewind(void) { TPERewind();_Say("It is at the start"); }
+static void _StartTape(void) { if (TPEWhere()[0] == '\0') { _Say("There is no tape");return; }_Close();INPStartTape(); }
 static void _Fast(char *buffer,int size) { snprintf(buffer,size,"%s",DSKGetFast() ? "Quick" : "As a real drive"); }
 static void _ChangeFast(int direction) { DSKSetFast(!DSKGetFast()); }
 static void _Model(char *buffer,int size) { snprintf(buffer,size,"%s",ATAGetModelInfo(ATAGetModel())->name); }
@@ -166,9 +169,11 @@ static void _ChangeSpeed(int direction) { ATASetSpeed(ATAGetSpeed() == 1 ? 0 : 1
 static void _Volume(char *buffer,int size) { snprintf(buffer,size,"%d%%",SETGetVolume()); }
 static void _ChangeVolume(int direction) { SETSetVolume((SETGetVolume() / 10 * 10 + direction * 10 + 110) % 110); }
 
-#define PROGRAM         (-1)                                                        // Not a drive
+#define PROGRAM         (-1)                                                        // Not drives
+#define TAPE_IN         (-2)
 static void _Browse(int what);
 static void _BrowseProgram(void) { _Browse(PROGRAM); }
+static void _BrowseTape(void) { _Browse(TAPE_IN); }
 static void _BrowseA(void) { _Browse(0); }
 static void _BrowseB(void) { _Browse(1); }
 static void _BrowseC(void) { _Browse(2); }
@@ -187,7 +192,10 @@ static const ITEM items[] = {
     { "Drive 2",_DiskB,NULL,_BrowseB },
     { "Drive 3",_DiskC,NULL,_BrowseC },
     { "Drive 4",_DiskD,NULL,_BrowseD },
-    { "Disks",_Fast,_ChangeFast,NULL },
+    { "Tape",_Tape,NULL,_BrowseTape },
+    { "Rewind it",NULL,NULL,_Rewind },
+    { "Restart, and load it",NULL,NULL,_StartTape },
+    { "Disks and tapes",_Fast,_ChangeFast,NULL },
     { NULL,NULL,NULL,NULL },
     #ifndef RUNTIME
     { "Display",_Display,NULL,_SwitchDisplay },
@@ -208,7 +216,7 @@ static const ITEM items[] = {
 // *******************************************************************************************
 
 //
-//      It lists the directories and the programs or disks, and "(none)". The Atari isn't reset.
+//      It lists the directories and the programs, tapes or disks, and "(none)". The Atari isn't reset.
 //
 #define NOTHING_IN      "(none)"
 
@@ -219,9 +227,9 @@ static int _Compare(const void *a,const void *b) {
 }
 
 static bool _IsWanted(const char *name) {
-    static const char *programs[] = { ".xex",".com",".exe",".rom",".bin",".car",NULL },*disks[] = { ".atr",".xfd",NULL };
+    static const char *programs[] = { ".xex",".com",".exe",".rom",".bin",".car",NULL },*disks[] = { ".atr",".xfd",NULL },*tapes[] = { ".cas",NULL };
     const char *type = strrchr(name,'.');
-    for (const char **t = (browsingFor == PROGRAM) ? programs : disks;type != NULL && *t != NULL;t++) if (strcasecmp(type,*t) == 0) return true;
+    for (const char **t = (browsingFor == PROGRAM) ? programs : (browsingFor == TAPE_IN) ? tapes : disks;type != NULL && *t != NULL;t++) if (strcasecmp(type,*t) == 0) return true;
     return false;
 }
 
@@ -251,8 +259,8 @@ static void _Browse(int what) {
     if (!STGIsAvailable()) { _Say("There is no storage");return; }
     if (entries == NULL) entries = malloc(sizeof(ENTRY) * MAX_ENTRIES);
     if (entries == NULL) { _Say("There is no memory for it");return; }
-    const char *last = (what == PROGRAM) ? PRGWhere() : DSKWhere(what);
-    if (last[0] == '\0' && what != PROGRAM) last = DSKWhere(0);
+    const char *last = (what == PROGRAM) ? PRGWhere() : (what == TAPE_IN) ? TPEWhere() : DSKWhere(what);
+    if (last[0] == '\0' && what >= 0) last = DSKWhere(0);
     if (last[0] == '\0') last = PRGWhere();
     snprintf(directory,sizeof(directory),"%s",(last[0] == '/') ? last : "/");       // It starts where the last one is.
     char *slash = strrchr(directory,'/');
@@ -280,9 +288,10 @@ static void _ChooseEntry(void) {
     strcat(name,e->name);
     if (e->isDirectory) { strcpy(directory,name);_ReadDirectory();return; }         // Into one
     if (strcmp(e->name,NOTHING_IN) == 0) name[0] = '\0';
-    if (!((browsingFor == PROGRAM) ? PRGInsert(name) : DSKInsert(browsingFor,name))) { _Say("It can't be used");return; }
+    if (!((browsingFor == PROGRAM) ? PRGInsert(name) : (browsingFor == TAPE_IN) ? TPEInsert(name) : DSKInsert(browsingFor,name))) { _Say("It can't be used");return; }
     settingsChanged = true;browsing = false;
-    if (browsingFor <= 0) _Say("Restart it to start that");
+    if (browsingFor == TAPE_IN) _Say("\"Restart, and load it\" starts it");
+    else if (browsingFor <= 0) _Say("Restart it to start that");
 }
 
 // *******************************************************************************************
@@ -316,7 +325,7 @@ static void _DrawCharacter(uint8_t *fb,int column,int row,uint8_t c,uint32_t ink
  */
 static void _Draw(void) {
     static const char *titles[] = { "Drive 1","Drive 2","Drive 3","Drive 4" };
-    const char *title = !browsing ? "Atari 8-bit" : (browsingFor == PROGRAM) ? "Program or cartridge" : titles[browsingFor];
+    const char *title = !browsing ? "Atari 8-bit" : (browsingFor == PROGRAM) ? "Program or cartridge" : (browsingFor == TAPE_IN) ? "Tape" : titles[browsingFor];
     memset(text,' ',sizeof(text));
     for (int row = 0;row < ROWS;row++) text[row][COLUMNS] = '\0';
     _Print(0,(COLUMNS - (int)strlen(title)) / 2,title);

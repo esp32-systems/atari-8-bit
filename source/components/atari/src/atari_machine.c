@@ -114,6 +114,11 @@ static void KEEPINRAM(_CheckInterrupt)(void) { M65SetIRQ(&cpu6502,POKInterrupt(&
 static void KEEPINRAM(_Outputs)(void) {
     if (models[atari.model].isXL) MEMSetPortB(PIAGetPins(&atari.pia,PIA_B));
     DSKSetCommand(!PIAGetC2(&atari.pia,PIA_B));
+    TPESetMotor(!PIAGetC2(&atari.pia,PIA_A));
+}
+
+static void _Sent(uint8_t d,int64_t at,int bitCycles) {                              // To the recorder, or the drives
+    if (TPEIsMoving() && PIAGetC2(&atari.pia,PIA_B)) TPESent(d,at,bitCycles); else DSKSent(d,at,bitCycles);
 }
 
 /**
@@ -135,7 +140,9 @@ uint8_t KEEPINRAM(ATAReadChip)(uint16_t a,int left) {
         case 0xD0:
             GTIRun(&atari.gtia,cycle * 2 + DRAW_LATE);
             return GTIRead(&atari.gtia,a & 31);
-        case 0xD2:  d = POKRead(&atari.pokey,a & 15,lineStart + cycle);break;
+        case 0xD2:
+            if ((a & 15) == 15) atari.pokey.isLineLow = TPEIsLow(lineStart + cycle);
+            d = POKRead(&atari.pokey,a & 15,lineStart + cycle);break;
         case 0xD3:  d = PIARead(&atari.pia,a & 3);break;
         case 0xD4:  return ANTRead(&atari.antic,a & 15,cycle);
         case 0xD5:  PRGAccess(a & 0xFF,0,false);return 0xFF;
@@ -155,6 +162,7 @@ void KEEPINRAM(ATAWriteChip)(uint16_t a,uint8_t d,int left) {
             return;
         case 0xD2:
             POKWrite(&atari.pokey,a & 15,d,now);
+            if ((a & 15) == POK_SKCTL && !(d & 3)) TPELoseByte(now);
             if ((a & 15) <= POK_STIMER) AUDWrite(a & 15,d,now);
             break;
         case 0xD3:  PIAWrite(&atari.pia,a & 3,d);_Outputs();break;
@@ -190,12 +198,13 @@ static void KEEPINRAM(_RunTo)(int cycle) {
         }
         const int at = _CycleOf(used);
         const int64_t now = lineStart + at;
-        POKRun(&atari.pokey,now);DSKRun(now);
+        POKRun(&atari.pokey,now);DSKRun(now);TPERun(now);
         _CheckInterrupt();
         if (at >= cycle) return;
         int64_t next = lineStart + cycle;
         if (POKNext(&atari.pokey) < next) next = POKNext(&atari.pokey);
         if (DSKNext() < next) next = DSKNext();
+        if (TPENext() < next) next = TPENext();
         const int to = (next <= now) ? at + 1 : (int)(next - lineStart);
         int n = used / rate;
         while (n < a->free && a->freeAt[n] < to) n++;
@@ -227,7 +236,7 @@ void KEEPINRAM(ATARunFrame)(bool draw) {
     static ATARILINE l;
     ANTIC *a = &atari.antic;
     const int now = turbo ? turboRate : 1;
-    KEYUpdate();_Joysticks();
+    KEYUpdate();_Joysticks();TPEUpdate();
     if (sinceReset < OPTION_FRAMES) {                                               // The XL's OS leaves BASIC out if OPTION is held.
         sinceReset++;
         if (models[atari.model].hasBASIC && ((!hasBASIC && atari.model != MODEL_XEGS) || PRGIsProgram())) atari.gtia.consoleKeys &= ~CONSOLE_OPTION;
@@ -276,10 +285,11 @@ void ATAReset(void) {
     ANTSetMemory(&atari.antic,MEMGetAnticPages());
     ANTReset(&atari.antic,isPAL ? LINES_PAL : LINES_NTSC);
     GTIReset(&atari.gtia,isPAL);ATASetArtifacts(artifacts);
-    atari.pokey.sent = DSKSent;
+    atari.pokey.sent = _Sent;
     POKReset(&atari.pokey,lineStart);
     AUDReset(lineStart);
     DSKReset();
+    TPEReset();
     PRGReset();
     used = 0;isHalted = false;sinceReset = 0;
     _Joysticks();_Outputs();

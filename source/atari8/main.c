@@ -14,8 +14,9 @@
 //          -model <name>       130xe, 65xe, 800xl, 600xl, 1200xl, 800, 400 or xegs
 //          -pal -ntsc          Which television
 //          -basic -nobasic     With BASIC, or not
-//          -load <file>        A program, cartridge or disk (from the PC, not the storage), and start it
+//          -load <file>        A program, cartridge, disk or tape (from the PC, not the storage), and start it
 //          -program <path>     A program or cartridge on the storage
+//          -tape <path>        A tape on the storage. If it isn't there, it is an empty one
 //          -a -b -c -d <path>  A disk on the storage, in drive 1 to 4
 //          -artifacts          The colours an NTSC television makes of high resolution : -artifacts2 is the other way round
 //          -realdisk           Disks at their real speed
@@ -54,6 +55,7 @@ static ROMFILE roms[ATARI_ROMS + 1] = {                                         
     { "co60616b.rom",0x2000,true },{ "co60617b.rom",0x2000,true },{ "co62024.rom",0x4000,true },{ "c101687.rom",0x8000,true },{ NULL }
 };
 
+static bool startsTape = false;                                                     // -load had one.
 static int speed = -1;
 static uint32_t framesWanted = 0;
 static const char *pictureFile = NULL,*dumpFile = NULL,*typeText = NULL,*loadFile = NULL;
@@ -76,6 +78,7 @@ static void _Options(void) {
         if (option[0] == '-' && option[1] >= 'a' && option[1] < 'a' + ATARI_DRIVES && option[2] == '\0') {
             if (!DSKInsert(option[1] - 'a',value)) LOG("%s can't be used as a disk",value);
         }
+        if (strcmp(option,"-tape") == 0 && !TPEInsert(value) && !TPENew(value)) LOG("%s can't be used",value);
         if (strcmp(option,"-program") == 0 && !PRGInsert(value)) LOG("%s can't be used",value);
         if (strcmp(option,"-model") == 0) {
             int model = 0;
@@ -122,6 +125,7 @@ static bool _Load(void) {
     char where[FS_MAXFILENAMESIZE+1];
     snprintf(where,sizeof(where),"/%s",(name == NULL) ? loadFile : name + 1);
     const bool isDisk = type != NULL && (strcasecmp(type,".atr") == 0 || strcasecmp(type,".xfd") == 0);
+    if (type != NULL && strcasecmp(type,".cas") == 0) { startsTape = TPEInsertData(where,data,size);return startsTape; }
     return isDisk ? DSKInsertData(0,where,data,size) : PRGInsertData(where,data,size);
 }
 
@@ -170,7 +174,7 @@ int MAINPROGRAM(void) {
     #endif
     _Options();
     if (loadFile != NULL) { if (!_Load()) return 1; }
-    INPRestart();
+    if (startsTape) INPStartTape(); else INPRestart();
     if (typeText != NULL) INPTypeWhenReady(typeText);
     if (speed >= 0) ATASetSpeed(speed);
     #ifndef RUNTIME

@@ -60,6 +60,14 @@ void INPTypeWhenReady(const char *text) {
 
 void INPRestart(void) { free(toType);toType = NULL;ATAReset(); }
 
+void INPStartTape(void) {
+    const bool isBASIC = TPEIsBASIC();
+    TPERewind();
+    if (isBASIC) ATASetBASIC(true);
+    INPRestart();TPEStart();
+    if (isBASIC) INPTypeWhenReady("CLOAD\n\n");                                     // (It beeps, and waits for the second.)
+}
+
 /**
  * @return     true if BASIC has said "READY"
  */

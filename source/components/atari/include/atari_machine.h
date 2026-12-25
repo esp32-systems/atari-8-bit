@@ -118,6 +118,28 @@ void DSKSent(uint8_t d,int64_t at,int bitCycles);                               
 void DSKSetCommand(bool isLow);                                                     // The command line
 void DSKRun(int64_t now);
 int64_t DSKNext(void);
+uint8_t DSKSum(const uint8_t *p,int count);
+//      atari_tape.c
+enum { TPE_OK = 1,TPE_TIMEOUT = 138,TPE_BAD_SUM = 143 };                            // What the OS says
+bool TPEInsert(const char *name);                                                   // A .cas file on the storage, or "" for none
+bool TPEInsertData(const char *name,uint8_t *data,int size);                        // Or one that has been read (freed here)
+bool TPENew(const char *name);                                                      // An empty one. The file is made when something is recorded
+const char *TPEWhere(void);
+int TPEPercent(void);
+void TPERewind(void);
+bool TPEIsBASIC(void);                                                              // For CLOAD. Others start by themselves
+void TPEStart(void);                                                                // After ATAReset() : start it. For BASIC, type CLOAD too
+void TPEReset(void);                                                                // 
+void TPEUpdate(void);                                                               // Each frame
+void TPESetMotor(bool on);
+bool TPEIsMoving(void);
+void TPERun(int64_t now);
+int64_t TPENext(void);
+bool TPEIsLow(int64_t now);                                                         // The signal
+void TPELoseByte(int64_t now);                                                      // POKEY's receiver has been reset.
+void TPESent(uint8_t d,int64_t at,int bitCycles);                                   // From POKEY
+int TPERead(uint16_t to,int count);                                                 // At once, for the OS's routine. TPE_xxx, or -1 : there is no tape
+int TPEWrite(uint16_t from,int count);
 bool DSKTrapped(void);                                                              // The CPU has stopped : false if it wasn't one of these
 //      atari_program.c
 bool PRGInsert(const char *name);                                                   // An .xex, .com, .rom or .car file on the storage, or "" for none

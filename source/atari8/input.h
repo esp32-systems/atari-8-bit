@@ -17,4 +17,5 @@ void INPInitialise(void);
 void INPUpdate(void);                                                               // Call it all the time
 void INPFrame(void);                                                                // and this after each frame
 void INPRestart(void);
+void INPStartTape(void);                                                            // Restart, and load it
 void INPTypeWhenReady(const char *text);                                            // Once BASIC is. \n is RETURN

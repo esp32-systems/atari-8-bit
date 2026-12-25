@@ -15,7 +15,7 @@
 #
 # *******************************************************************************************
 
-set(LIBRARY_PARTS common display usb keyboard hid sound storage roms network cpu6502 pia antic gtia pokey atari control)
+set(LIBRARY_PARTS common display usb keyboard hid sound storage roms network cpu6502 pia antic gtia pokey tape atari control)
 
 set(LIBRARY_SOURCES "")
 set(LIBRARY_INCLUDES include)

@@ -113,6 +113,7 @@ void SETLoad(void) {
         const int number = atoi(value);
         const int drive = line[5] - 'a';
         if (strncmp(line,"drive",5) == 0 && drive >= 0 && drive < ATARI_DRIVES && !DSKInsert(drive,value)) LOG("There is no %s",value);
+        if (strcmp(line,"tape") == 0 && !TPEInsert(value)) LOG("There is no %s",value);
         if (strcmp(line,"program") == 0 && !PRGInsert(value)) LOG("There is no %s",value);
         for (int i = 0;i < SETTINGS;i++)
             if (strcmp(line,settings[i].name) == 0 && number >= settings[i].low && number <= settings[i].high) settings[i].set(number);
@@ -131,6 +132,7 @@ bool SETSave(void) {
     for (int i = 0;i < SETTINGS;i++) size += snprintf(data + size,sizeof(data) - size,"%s %d\n",settings[i].name,settings[i].get());
     for (int i = 0;i < ATARI_DRIVES;i++)
         if (DSKWhere(i)[0] != '\0') size += snprintf(data + size,sizeof(data) - size,"drive%c %s\n",'a' + i,DSKWhere(i));
+    if (TPEWhere()[0] != '\0') size += snprintf(data + size,sizeof(data) - size,"tape %s\n",TPEWhere());
     if (PRGWhere()[0] != '\0') size += snprintf(data + size,sizeof(data) - size,"program %s\n",PRGWhere());
     if (tryNext) size += snprintf(data + size,sizeof(data) - size,"trydisplay 1\n");
     if (size >= (int)sizeof(data)) return false;
