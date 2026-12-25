@@ -7,11 +7,21 @@ They are copyright, and aren't here.
 - They can be sent to a board that is running, even one that is waiting for them : `python3 source/scripts/control.py roms`. One that is already running a machine must be restarted to use new ones.
 - **On the PC** the "SD card" is the `-storage` directory, so it is `roms/atari8/` in that. If they aren't there, `build/roms/atari8/`, beside the program, is looked in.
 
-Only the first is always needed. The rest are for some models, or for BASIC.
+**Only the ones of the model you use are needed.** If the model that is chosen hasn't got its ROMs, it starts as the first that has. The menu leaves out the others, and says which files they need.
+
+| Model | It can't start without |
+| --- | --- |
+| 130XE, 65XE, 800XL | `co61598b.rom` |
+| 600XL | `co62024.rom`, or `co61598b.rom` |
+| XEGS | `c101687.rom`, or `co61598b.rom` |
+| 1200XL | `co60616b.rom` and `co60617b.rom` |
+| 800, 400 | `co12399b.rom`, and a pair : `co12499b.rom` and `co14599b.rom`, or the two of revision A, or PAL's |
+
+BASIC is never needed to start.
 
 | File | Bytes | What it is | SHA-256 |
 | --- | --- | --- | --- |
-| `co61598b.rom` | 16384 | The OS of the 65XE, 130XE and later 800XLs. **Every model needs this one to be there** | `a77050b2d81db2d11eaa3dbafd8ec2531b478abcc3bcc4b0d846b634e885edb1` |
+| `co61598b.rom` | 16384 | The OS of the 65XE, 130XE and later 800XLs. | `a77050b2d81db2d11eaa3dbafd8ec2531b478abcc3bcc4b0d846b634e885edb1` |
 | `co24947a.rom` | 8192 | BASIC, revision C. The 130XE's. It is also in the XEGS's ROM, and used from there if this isn't here | `4988cb41121921f997ab17a59dd1909fece9273699eba0c6fbaafae104aa27b0` |
 | `co60302a.rom` | 8192 | BASIC, revision B. The 800XL's | `43de6502b77d3e7058fce6f4ed261cafbec37926b797bb1ae24470d39c998ea9` |
 | `basica.rom` | 8192 | BASIC, revision A. The 400's and 800's | `0ace07d4ed099d700d63b3220a7f6bcfc5e2627975b2b0bb3157796bb12852da` |

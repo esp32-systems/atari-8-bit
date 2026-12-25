@@ -48,13 +48,14 @@
 #define REPORT_FRAMES   (500)
 #define MOST_LOADED     (4 * 1024 * 1024)
 
-static ROMFILE roms[ATARI_ROMS + 1] = {                                             // In ATARIROM's order
-    { "co61598b.rom",0x4000 },{ "co24947a.rom",0x2000,true },{ "co60302a.rom",0x2000,true },{ "basica.rom",0x2000,true },
+static ROMFILE roms[ATARI_ROMS + 1] = {                                             // In ATARIROM's order. Which are needed depends on the model
+    { "co61598b.rom",0x4000,true },{ "co24947a.rom",0x2000,true },{ "co60302a.rom",0x2000,true },{ "basica.rom",0x2000,true },
     { "co12399b.rom",0x0800,true },{ "co12499b.rom",0x1000,true },{ "co14599b.rom",0x1000,true },
     { "co12499a.rom",0x1000,true },{ "co14599a.rom",0x1000,true },{ "co15199.rom",0x1000,true },{ "co15299.rom",0x1000,true },
     { "co60616b.rom",0x2000,true },{ "co60617b.rom",0x2000,true },{ "co62024.rom",0x4000,true },{ "c101687.rom",0x8000,true },{ NULL }
 };
 
+static bool isModelAsked = false;                                                   // With -model
 static bool startsTape = false;                                                     // -load had one.
 static int speed = -1;
 static uint32_t framesWanted = 0;
@@ -83,7 +84,7 @@ static void _Options(void) {
         if (strcmp(option,"-model") == 0) {
             int model = 0;
             while (model < MODELS && strcasecmp(value,ATAGetModelInfo(model)->name) != 0) model++;
-            if (model < MODELS) ATASetModel(model); else LOG("There is no %s",value);
+            if (model < MODELS) { ATASetModel(model);isModelAsked = true; } else LOG("There is no %s",value);
         }
         if (strcmp(option,"-speed") == 0) speed = atoi(value);
         if (strcmp(option,"-frames") == 0) framesWanted = atoi(value);
@@ -152,6 +153,30 @@ static void _Information(int item,const char **name,char *value) {
 }
 #endif
 
+/**
+ * @brief      Only the ROMs of the model that is chosen have to be there. If they aren't, use a model that has its own, unless this
+ *             one was asked for. If there is none, wait for them.
+ *
+ * @return     false : they aren't coming.
+ */
+static bool _CheckROMs(void) {
+    const char *missing = ATAMissingROMs(ATAGetModel());
+    if (missing[0] == '\0') return true;
+    for (int i = 0;i < MODELS && !isModelAsked;i++) {
+        if (ATAMissingROMs(i)[0] != '\0') continue;
+        LOG("There are no ROMs for the %s, so it is the %s",ATAGetModelInfo(ATAGetModel())->name,ATAGetModelInfo(i)->name);
+        ATASetModel(i);
+        return true;
+    }
+    missing = ATAMissingROMs(ATAGetModel());
+    for (int i = 0;i < ATARI_ROMS;i++) if (strstr(missing,roms[i].name) != NULL) roms[i].isOptional = false;
+    CTLSetWaiting(true);
+    if (!ROMLoad("atari8",roms,CTLUpdate)) return false;
+    ATASetROMs(roms);
+    CTLSetWaiting(false);
+    return true;
+}
+
 int MAINPROGRAM(void) {
     STGInitialise();SETReadDisplay();                                               // (It says what the display is.)
     DSPInitialise();
@@ -159,10 +184,8 @@ int MAINPROGRAM(void) {
     SNDInitialise();
     NETInitialise();
     if (!ATAInitialise()) { LOG("Not enough memory");return 1; }
-    CTLSetWaiting(true);
     if (!ROMLoad("atari8",roms,CTLUpdate)) return 1;
     ATASetROMs(roms);
-    CTLSetWaiting(false);
     if (AUDInitialise(SNDGetSampleFrequency())) SNDSetSource(AUDFill);
     INPInitialise();
     SETSetVolume(SETGetVolume());
@@ -173,6 +196,7 @@ int MAINPROGRAM(void) {
     DBGSetIdle(CTLUpdate);                                                          // Commands work in it too.
     #endif
     _Options();
+    if (!_CheckROMs()) return 1;
     if (loadFile != NULL) { if (!_Load()) return 1; }
     if (startsTape) INPStartTape(); else INPRestart();
     if (typeText != NULL) INPTypeWhenReady(typeText);

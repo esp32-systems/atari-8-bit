@@ -393,7 +393,10 @@ static void _Run(void) {
 
 static void _Reset(void) {
     uint32_t model,isPAL,hasBASIC;
-    if (_Number(1,&model)) ATASetModel(model);
+    if (_Number(1,&model) && model < MODELS) {
+        if (ATAMissingROMs(model)[0] != '\0') { _Error("it has no ROMs",0);return; }
+        ATASetModel(model);
+    }
     if (_Number(2,&isPAL)) ATASetPAL(isPAL != 0);
     if (_Number(3,&hasBASIC)) ATASetBASIC(hasBASIC != 0);
     ATAReset();

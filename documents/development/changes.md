@@ -2,6 +2,7 @@
 
 ## 25th December 2026
 
+- Only the ROMs of the model that is chosen have to be there. Version 1.0 always wanted the XL's.
 - **Version 1.0.**
 - Tests for ANTIC, the GTIA, POKEY, the PIA and the cassette.
 - Tapes, quickly or as they did, and saving to them.

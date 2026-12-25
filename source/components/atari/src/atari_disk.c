@@ -59,7 +59,7 @@ static DISK disks[ATARI_DRIVES];
 static bool isFast = true;
 static int quiet = 0;                                                               // Frames since something was written
 
-void DSKSetFast(bool on) { isFast = on;if (atariMemory.ram != NULL && ATAGetROM(ROM_XL) != NULL) MEMSetTrap(on || PRGIsProgram()); }
+void DSKSetFast(bool on) { isFast = on;if (atariMemory.ram != NULL) MEMSetTrap(on || PRGIsProgram()); }
 bool DSKGetFast(void) { return isFast; }
 const char *DSKWhere(int drive) { return disks[drive].name; }
 

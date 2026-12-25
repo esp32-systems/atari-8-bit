@@ -16,6 +16,7 @@
 //      WSYNC stops it until near the end of the line, where the next is about to be drawn.
 //
 
+#include <stdio.h>
 #include <string.h>
 #include "common_module.h"
 #include "atari_machine.h"
@@ -55,6 +56,33 @@ static bool turbo = false;
 void ATASetModel(int model) { wantsModel = (model >= 0 && model < MODELS) ? model : MODEL_130XE; }
 int ATAGetModel(void) { return wantsModel; }
 const ATARIMODEL *KEEPINRAM(ATAGetModelInfo)(int model) { return &models[model]; }
+
+/**
+ * @brief      Only the ROMs of the model that is chosen have to be there. BASIC never does.
+ *
+ * @return     The names of those that aren't there, or "" if it can start
+ */
+const char *ATAMissingROMs(int model) {
+    static char names[64];
+    #define HAS(rom) (roms[rom].data != NULL)
+    int needs[3] = { ROM_XL,-1,-1 };
+    if (model == MODEL_400 || model == MODEL_800) {                                 // Either revision does, or PAL's.
+        const bool hasOS = (HAS(ROM_B_LOW) && HAS(ROM_B_HIGH)) || (HAS(ROM_A_LOW) && HAS(ROM_A_HIGH)) || (HAS(ROM_PAL_LOW) && HAS(ROM_PAL_HIGH));
+        needs[0] = ROM_MATHS;
+        if (!hasOS) { needs[1] = ROM_B_LOW;needs[2] = ROM_B_HIGH; }
+    }
+    if (model == MODEL_1200XL) { needs[0] = ROM_1200_LOW;needs[1] = ROM_1200_HIGH; }
+    if (model == MODEL_600XL && !HAS(ROM_XL)) needs[0] = ROM_600;                   // (These two can use the 800XL's.)
+    if (model == MODEL_XEGS && !HAS(ROM_XL)) needs[0] = ROM_XEGS;
+    names[0] = '\0';
+    for (int i = 0;i < 3;i++) {
+        if (needs[i] < 0 || HAS(needs[i])) continue;
+        const int at = strlen(names);
+        snprintf(names + at,sizeof(names) - at,"%s%s",(at == 0) ? "" : " ",roms[needs[i]].name);
+    }
+    return names;
+}
+
 void ATASetPAL(bool on) { wantsPAL = on; }
 bool ATAIsPAL(void) { return wantsPAL; }
 void ATASetBASIC(bool on) { hasBASIC = on; }

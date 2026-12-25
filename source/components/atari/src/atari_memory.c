@@ -137,8 +137,9 @@ static void _SetOS(int page,int rom,int size) {
  */
 void MEMReset(void) {
     memset(osPage,0,sizeof(osPage));
-    const bool isPAL = ATAIsPAL() && ATAGetROM(ROM_PAL_LOW) != NULL && ATAGetROM(ROM_PAL_HIGH) != NULL;
     const bool hasB = ATAGetROM(ROM_B_LOW) != NULL && ATAGetROM(ROM_B_HIGH) != NULL;
+    const bool hasA = ATAGetROM(ROM_A_LOW) != NULL && ATAGetROM(ROM_A_HIGH) != NULL;
+    const bool isPAL = (ATAIsPAL() || (!hasA && !hasB)) && ATAGetROM(ROM_PAL_LOW) != NULL && ATAGetROM(ROM_PAL_HIGH) != NULL;
     switch (atari.model) {
         case MODEL_400: case MODEL_800:
             _SetOS(0xD8,ROM_MATHS,0x800);

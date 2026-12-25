@@ -60,6 +60,7 @@ bool ATAInitialise(void);                                                       
 void ATASetROMs(const ROMFILE *roms);                                               // Then these, in ATARIROM's order, before ATAReset()
 const uint8_t *ATAGetROM(int rom);                                                  // NULL : it isn't there
 const ATARIMODEL *ATAGetModelInfo(int model);
+const char *ATAMissingROMs(int model);                                              // The files that it can't start without, or ""
 void ATAReset(void);                                                                // Turn it off, and on
 void ATAPressReset(void);                                                           // The key
 void ATASetModel(int model);                                                        // These six are from the next reset.

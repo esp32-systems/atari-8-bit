@@ -124,7 +124,20 @@ static void _StartTape(void) { if (TPEWhere()[0] == '\0') { _Say("There is no ta
 static void _Fast(char *buffer,int size) { snprintf(buffer,size,"%s",DSKGetFast() ? "Quick" : "As a real drive"); }
 static void _ChangeFast(int direction) { DSKSetFast(!DSKGetFast()); }
 static void _Model(char *buffer,int size) { snprintf(buffer,size,"%s",ATAGetModelInfo(ATAGetModel())->name); }
-static void _ChangeModel(int direction) { ATASetModel((ATAGetModel() + direction + MODELS) % MODELS);_Say("Restart it now"); }
+
+/**
+ * @brief      Go on to the next model that has its ROMs, and say if one was passed over.
+ */
+static void _ChangeModel(int direction) {
+    int model = ATAGetModel(),without = -1;
+    do {
+        model = (model + direction + MODELS) % MODELS;
+        if (ATAMissingROMs(model)[0] == '\0') break;
+        if (without < 0) without = model;
+    } while (model != ATAGetModel());
+    ATASetModel(model);
+    if (without >= 0) _Say("%s needs %s",ATAGetModelInfo(without)->name,ATAMissingROMs(without)); else _Say("Restart it now");
+}
 static void _Television(char *buffer,int size) { snprintf(buffer,size,"%s",ATAIsPAL() ? "PAL" : "NTSC"); }
 static void _ChangeTelevision(int direction) { ATASetPAL(!ATAIsPAL());_Say("Restart it now"); }
 static void _Artifacts(char *buffer,int size) { static const char *n[] = { "None","Orange first","Blue first" };snprintf(buffer,size,"%s",n[ATAGetArtifacts()]); }
