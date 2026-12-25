@@ -124,6 +124,8 @@ static void _Model(char *buffer,int size) { snprintf(buffer,size,"%s",ATAGetMode
 static void _ChangeModel(int direction) { ATASetModel((ATAGetModel() + direction + MODELS) % MODELS);_Say("Restart it now"); }
 static void _Television(char *buffer,int size) { snprintf(buffer,size,"%s",ATAIsPAL() ? "PAL" : "NTSC"); }
 static void _ChangeTelevision(int direction) { ATASetPAL(!ATAIsPAL());_Say("Restart it now"); }
+static void _Artifacts(char *buffer,int size) { static const char *n[] = { "None","Orange first","Blue first" };snprintf(buffer,size,"%s",n[ATAGetArtifacts()]); }
+static void _ChangeArtifacts(int direction) { ATASetArtifacts((ATAGetArtifacts() + direction + 3) % 3); }
 static void _BASIC(char *buffer,int size) { snprintf(buffer,size,"%s",ATAHasBASIC() ? "On" : "Off"); }
 static void _ChangeBASIC(int direction) { ATASetBASIC(!ATAHasBASIC());_Say("Restart it now"); }
 
@@ -177,6 +179,7 @@ static const ITEM items[] = {
     { "RESET",NULL,NULL,_Key },
     { "Model",_Model,_ChangeModel,NULL },
     { "Television",_Television,_ChangeTelevision,NULL },
+    { "Artifact colours",_Artifacts,_ChangeArtifacts,NULL },
     { "BASIC",_BASIC,_ChangeBASIC,NULL },
     { NULL,NULL,NULL,NULL },
     { "Program or cartridge",_Program,NULL,_BrowseProgram },

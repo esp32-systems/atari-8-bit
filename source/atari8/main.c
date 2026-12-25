@@ -17,6 +17,7 @@
 //          -load <file>        A program, cartridge or disk (from the PC, not the storage), and start it
 //          -program <path>     A program or cartridge on the storage
 //          -a -b -c -d <path>  A disk on the storage, in drive 1 to 4
+//          -artifacts          The colours an NTSC television makes of high resolution : -artifacts2 is the other way round
 //          -realdisk           Disks at their real speed
 //          -turbo              The 6502 as fast as it will go
 //          -speed <n>          Run at n times the speed, 1-16 ; 0 is flat out
@@ -64,6 +65,8 @@ static void _Options(void) {
         if (strcmp(option,"-ntsc") == 0) ATASetPAL(false);
         if (strcmp(option,"-basic") == 0) ATASetBASIC(true);
         if (strcmp(option,"-nobasic") == 0) ATASetBASIC(false);
+        if (strcmp(option,"-artifacts") == 0) ATASetArtifacts(1);
+        if (strcmp(option,"-artifacts2") == 0) ATASetArtifacts(2);
         if (strcmp(option,"-realdisk") == 0) DSKSetFast(false);
         if (strcmp(option,"-turbo") == 0) ATASetTurbo(true);
         #ifdef CPU_DEBUGGER

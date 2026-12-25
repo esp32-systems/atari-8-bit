@@ -107,6 +107,22 @@ static void _DrawModes(GTIA *g,int from,int to) {
     }
 }
 
+/**
+ * @brief      High resolution as an NTSC television shows it. A dot alone is half a colour clock, so it has a colour, which is
+ *             the opposite one for the other half. Two together are white.
+ *
+ * @param[in]  field  Two dots, with those each side of them
+ */
+static void KEEPINRAM(_DrawArtifacts)(const GTIA *g,const uint8_t *field,uint8_t *out,uint8_t off,uint8_t on) {
+    static const uint8_t hues[2] = { 0x10,0x90 };                                   // Orange and blue (MAME has them this way round)
+    const bool before = field[-1] >= PF_HIGH && (field[-1] & 1),after = field[1] >= PF_HIGH && (field[1] & 2);
+    const bool left = field[0] & 2,right = field[0] & 1;
+    const uint8_t light = (((off & 15) + (on & 15)) >> 1) & 0x0E;
+    const uint8_t even = hues[g->artifacts == 2] | light,odd = hues[g->artifacts != 2] | light;
+    out[0] = left ? ((before || right) ? on : even) : (before && right) ? odd : off;
+    out[1] = right ? ((left || after) ? on : odd) : (left && after) ? even : off;
+}
+
 static void KEEPINRAM(_Draw)(GTIA *g,int from,int to) {
     if (g->prior & MODES) { _DrawModes(g,from,to);return; }
     uint8_t *out = g->pixels + (from - GTI_FIRST) * 2;
@@ -117,6 +133,7 @@ static void KEEPINRAM(_Draw)(GTIA *g,int from,int to) {
         for (;field < end;field++,out += 2) {
             const uint8_t f = *field;
             if (f < PF_HIGH) out[0] = out[1] = colours[f];
+            else if (g->artifacts != 0) _DrawArtifacts(g,field,out,off,on);
             else { out[0] = (f & 2) ? on : off;out[1] = (f & 1) ? on : off; }
         }
         return;
@@ -128,6 +145,7 @@ static void KEEPINRAM(_Draw)(GTIA *g,int from,int to) {
         const uint8_t f = *field,o = *objects;
         if (o == 0) {
             if (f < PF_HIGH) out[0] = out[1] = colours[f];
+            else if (g->artifacts != 0) _DrawArtifacts(g,field,out,off,on);
             else { out[0] = (f & 2) ? on : off;out[1] = (f & 1) ? on : off; }
             continue;
         }

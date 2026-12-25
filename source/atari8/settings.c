@@ -73,6 +73,7 @@ static const struct {
     { "model",0,MODELS - 1,ATAGetModel,ATASetModel },                               // In atari_machine.h's order
     { "pal",0,1,_GetPAL,_SetPAL },
     { "basic",0,1,_GetBASIC,_SetBASIC },
+    { "artifacts",0,2,ATAGetArtifacts,ATASetArtifacts },
     { "fastdisk",0,1,_GetFast,_SetFast },
     { "display",50,60,SETGetDisplay,SETSetDisplay },
     { "turbo",0,1,_GetTurbo,_SetTurbo },

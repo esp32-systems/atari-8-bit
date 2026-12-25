@@ -46,6 +46,7 @@ static int64_t lineStart = 0;
 static int used = 0;                                                                // Of the 6502's cycles in this line. In turbo, there are rate for each
 static int rate = 1,budget = 0;
 static bool running = false;                                                        // The CPU is
+static int artifacts = 0;                                                           // As GTIA has it
 static bool isHalted = false;                                                       // By WSYNC
 static int sinceReset = 0;                                                          // Frames
 static int turboRate = TURBO_LEAST;
@@ -57,6 +58,8 @@ const ATARIMODEL *KEEPINRAM(ATAGetModelInfo)(int model) { return &models[model];
 void ATASetPAL(bool on) { wantsPAL = on; }
 bool ATAIsPAL(void) { return wantsPAL; }
 void ATASetBASIC(bool on) { hasBASIC = on; }
+void ATASetArtifacts(int n) { artifacts = n;atari.gtia.artifacts = isPAL ? 0 : n; }       // (Only NTSC does it.)
+int ATAGetArtifacts(void) { return artifacts; }
 bool ATAHasBASIC(void) { return hasBASIC; }
 int ATAClockRate(void) { return isPAL ? RATE_PAL : RATE_NTSC; }
 int ATALine(void) { return atari.antic.line; }
@@ -272,7 +275,7 @@ void ATAReset(void) {
     PIAReset(&atari.pia);
     ANTSetMemory(&atari.antic,MEMGetAnticPages());
     ANTReset(&atari.antic,isPAL ? LINES_PAL : LINES_NTSC);
-    GTIReset(&atari.gtia,isPAL);
+    GTIReset(&atari.gtia,isPAL);ATASetArtifacts(artifacts);
     atari.pokey.sent = DSKSent;
     POKReset(&atari.pokey,lineStart);
     AUDReset(lineStart);

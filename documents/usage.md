@@ -19,6 +19,7 @@ It needs a C compiler, CMake and SDL3. `build/atari8 --help` lists the options.
 | `-load <file>` | A disk, program or cartridge from the PC. It starts it |
 | `-program <path>` | A program or cartridge on the storage |
 | `-a` `-b` `-c` `-d` `<path>` | A disk on the storage, in drive 1 to 4 |
+| `-artifacts` `-artifacts2` | The colours that an NTSC television makes of high resolution, which Choplifter, Drol and others are drawn for. The second has them the other way round |
 | `-realdisk` | Disks at their real speed. A few games need it |
 | `-turbo` | The 6502 as fast as it will go |
 | `-speed <n>` | Times real speed, 1 to 16. 0 is flat out |
@@ -41,7 +42,7 @@ Gamepads are the joysticks. The number pad is the first one too : 8, 2, 4 and 6,
 
 ## The menu
 
-It chooses the model, the television, BASIC, the disks, and the program or cartridge. Most are used from the next restart. What you choose is kept in `atari8.cfg`, which on the board is in `/atari8` on the SD card.
+It chooses the model, the television, artifact colours, BASIC, the disks, and the program or cartridge. Most are used from the next restart. What you choose is kept in `atari8.cfg`, which on the board is in `/atari8` on the SD card.
 
 ## Files
 

@@ -5,6 +5,8 @@
   -load <file>       a program, cartridge or disk (from the PC, not the storage) : starts it
   -program <path>    a program (.xex) or cartridge (.car, .rom) on the storage
   -a -b -c -d <path> a disk (.atr, .xfd) on the storage, in drive 1 to 4
+  -artifacts         the colours an NTSC television makes of high resolution : -artifacts2
+                     is the other way round
   -realdisk          disks at their real speed
   -turbo             the 6502 as fast as it will go
   -speed <n>         run at n times the speed, 1-16 ; 0 is flat out

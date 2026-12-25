@@ -34,6 +34,7 @@ typedef struct {
     uint8_t consoleKeys;                                                            // 0 for each that is pressed : START, SELECT, OPTION
     uint8_t trigger[4];                                                             // 0 for pressed
     bool isPAL;
+    uint8_t artifacts;                                                              // 0, or 1 or 2 : a television makes colours of high resolution's lone dots.
     uint8_t seen[256];                                                              // Each mix of players (0-3) and missiles (4-7) that has been drawn, and over which colours
     bool isBusy;                                                                    // Some of those have been
     const uint8_t *field;                                                           // This line's, from ANTIC, or NULL in the vertical blank

@@ -67,6 +67,8 @@ int ATAGetModel(void);
 void ATASetPAL(bool on);
 bool ATAIsPAL(void);
 void ATASetBASIC(bool on);
+void ATASetArtifacts(int n);
+int ATAGetArtifacts(void);
 bool ATAHasBASIC(void);
 void ATARunFrame(bool draw);
 int64_t ATAClock(void);                                                             // Cycles since the start
