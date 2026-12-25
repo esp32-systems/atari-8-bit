@@ -1,0 +1,52 @@
+# Using it
+
+It is an Atari 130XE, or a 65XE, 800XL, 600XL, 1200XL, 800, 400 or XEGS. It needs ROMs : see `roms.md`.
+
+## On a PC
+
+```
+make -C source/atari8 emulator
+build/atari8 -nobasic -load game.atr
+```
+
+It needs a C compiler, CMake and SDL3. `build/atari8 --help` lists the options.
+
+| | |
+| --- | --- |
+| `-model <name>` | `130xe` (as it is without this), `65xe`, `800xl`, `600xl`, `1200xl`, `800`, `400`, `xegs` |
+| `-pal` `-ntsc` | Which television. It is NTSC without either |
+| `-basic` `-nobasic` | With BASIC, or not. On an XEGS, not is without its keyboard, so it starts Missile Command |
+| `-load <file>` | A disk, program or cartridge from the PC. It starts it |
+| `-program <path>` | A program or cartridge on the storage |
+| `-a` `-b` `-c` `-d` `<path>` | A disk on the storage, in drive 1 to 4 |
+| `-realdisk` | Disks at their real speed. A few games need it |
+| `-turbo` | The 6502 as fast as it will go |
+| `-speed <n>` | Times real speed, 1 to 16. 0 is flat out |
+| `-type <text>` | Type it when BASIC is ready. `\n` is RETURN |
+| `-frames <n>` `-screenshot <file>` `-dump <file>` | Run for so long, then save the picture, or the memory |
+| `-storage <dir>` `-headless` `-control [port]` `-debug` | Where the "SD card" is, no window, `control.py`, and start in the debugger |
+
+## Keys
+
+| | | | |
+| --- | --- | --- | --- |
+| F2 | OPTION | Print Screen | The menu |
+| F3 | SELECT | Scroll Lock | The debugger |
+| F4 | START | Ctrl-F12 | Turbo |
+| F5 | RESET | Ctrl-Escape | Restart |
+| F6 | HELP | Home | Clear the screen |
+| F7, Pause | BREAK | ` | The inverse video key |
+
+Gamepads are the joysticks. The number pad is the first one too : 8, 2, 4 and 6, with 0 or the right Alt to fire.
+
+## The menu
+
+It chooses the model, the television, BASIC, the disks, and the program or cartridge. Most are used from the next restart. What you choose is kept in `atari8.cfg`, which on the board is in `/atari8` on the SD card.
+
+## Files
+
+| | |
+| --- | --- |
+| `.atr` `.xfd` | Disks. What is written to them is saved, a second after the last of it |
+| `.xex` `.com` | Programs. They are loaded without DOS |
+| `.car` `.rom` `.bin` | Cartridges. Without a `.car` header, only 8K and 16K ones |

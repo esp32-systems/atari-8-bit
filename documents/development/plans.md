@@ -6,6 +6,7 @@ All on 25th December 2026 :
 
 - "build an atarixl800 emulator in /aux/systems/atari-8-bit using the reference. I will give you roms and games". The reference is `/aux/systems/common/reference.md`.
 - "allow other models".
+- It goes to `esp32-systems/atari-8-bit`, private.
 - "target the atari 130xe instead". So the 130XE is what it is unless told otherwise, and what is tested first.
 
 ## Decisions
@@ -45,6 +46,5 @@ All on 25th December 2026 :
 
 | Question | What was done meanwhile |
 | --- | --- |
-| Where does it go on GitHub ? | It is a local repository. `esp32-systems/atari-8-bit`, private, would be like the others |
 | The 130XE's own BASIC, revision C (`co24947a.rom`), wasn't supplied by itself | It is in the XEGS's ROM, which was, and is used from there |
 | When may the board be used ? | Everything is on the PC. When it may be, `/aux/systems/board.md` says how it is shared |

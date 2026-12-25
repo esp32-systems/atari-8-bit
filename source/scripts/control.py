@@ -235,7 +235,8 @@ class Storage:
 FRAME_RATE = 1000000 / (312 * 64)                                               # 50.08 frames a second
 
 REGISTERS = ["A","X","Y","S","P","PC"]
-MACHINES = { "atmos":"0","oric1":"1","telestrat":"2" }
+MODELS = [ "130xe","65xe","800xl","600xl","1200xl","800","400","xegs" ]              # atari_machine.h's order
+CONSOLE = { "start":1,"select":2,"option":4 }
 
 #
 #       Keys, by name, as their USB codes. SHIFT, CTRL, ALT and WIN are bits of a byte.
@@ -456,11 +457,14 @@ def Main():
   mkdir <dir>                   make a directory
   roms [local dir]              put the ROMs in /roms/atari8 (from build/roms/atari8)
 
-  reset [atmos | oric1 | telestrat] [disk | jasmin | nodisk]   turn it off and on, perhaps as another machine
+  reset [model] [pal | ntsc] [basic | nobasic]   turn it off and on, perhaps as another : 130xe 65xe
+                                800xl 600xl 1200xl 800 400 xegs
+  resetkey                      press RESET
+  console <keys> ...            press start, select or option, one after another. Those joined with
+                                + go together
   sound                         what was played in the last 10ms
   turbo [n]                     the 6502's (0 or 1)
-  tape [name | -]               what tape is in, or change it (- for none)
-  rewind                        the tape
+  program [name | -]            what program or cartridge is in, or change it (- for none)
   disk [drive] [name | -]       what is in the drives (a to d), or change it
   pause / resume                stop and start it
   run <frames>                  run that many frames, then pause
@@ -472,10 +476,9 @@ def Main():
   regs [reg=value ...]          show the 6502's registers, or change them (A X Y S P PC)
   peek <address> [count]        show memory, as the 6502 sees it, but not the chips
   poke <address> <byte> ...     change memory
-  chips                         the VIA's registers, and the AY-3-8912's
+  chips                         POKEY's registers, the PIA's, and some of ANTIC's
   screen                        the text on the screen
-  nmi                           press the reset button underneath, which stops a program
-  joy <1 | 2> <moves> ...       move a joystick : up down left right fire, one after another. Those
+  joy <1 to 4> <moves> ...      move a joystick : up down left right fire, one after another. Those
                                 joined with + go together (left+fire)
   type <text>                   type it ; \\n is RETURN
   key <keys> ...                press keys, one after another. Those joined with + go
@@ -552,13 +555,25 @@ def Run(link,words,args):
         Need(words,1,1,"mkdir <dir>")
         storage.MakeDirectory(words[0])
     elif command == "reset":
-        Need(words,0,2,"reset [atmos | oric1 | telestrat] [disk | jasmin | nodisk]")
+        Need(words,0,3,"reset [model] [pal | ntsc] [basic | nobasic]")
+        now = [ int(n,16) for n in link.Command("RESET").split() ]
         for w in words:
-            if w not in ("atmos","oric1","telestrat","disk","jasmin","nodisk"): raise ControlError("reset [atmos | oric1 | telestrat] [disk | jasmin | nodisk]")
-        if words:
-            oric1 = MACHINES.get(words[0],"0")
-            link.Command("RESET",oric1,"1" if "disk" in words else "2" if "jasmin" in words else "0")
-        else: link.Command("RESET")
+            if w.lower() in MODELS: now[0] = MODELS.index(w.lower())
+            elif w in ("pal","ntsc"): now[1] = int(w == "pal")
+            elif w in ("basic","nobasic"): now[2] = int(w == "basic")
+            else: raise ControlError("reset [" + " | ".join(MODELS) + "] [pal | ntsc] [basic | nobasic]")
+        if words: link.Command("RESET",*[ "{0:X}".format(n) for n in now ])
+    elif command == "resetkey":
+        Need(words,0,0,"resetkey")
+        link.Command("RESETKEY")
+    elif command == "console":
+        Need(words,1,99,"console <keys> ...")
+        for keys in words:
+            if any(k not in CONSOLE for k in keys.lower().split("+")): raise ControlError("The keys are start, select and option")
+            link.Command("CONSOLE","{0:X}".format(sum(CONSOLE[k] for k in keys.lower().split("+"))))
+            time.sleep(0.15)
+            link.Command("CONSOLE","0")
+            time.sleep(0.1)
     elif command == "sound":
         Need(words,0,0,"sound")
         data = bytes.fromhex(link.Command("SOUND"))
@@ -568,7 +583,7 @@ def Run(link,words,args):
         print("{0} from top to bottom (of 65535)".format(max(left) - min(left)) +
               (", about {0:.0f}Hz".format(48000 * (len(ups) - 1) / (ups[-1] - ups[0])) if len(ups) > 1 else ""))
     elif command == "joy":
-        Need(words,2,99,"joy <1 | 2> <moves> ...")
+        Need(words,2,99,"joy <1 to 4> <moves> ...")
         for move in words[1:]:
             bits = 0
             for name in move.lower().split("+"):
@@ -582,12 +597,9 @@ def Run(link,words,args):
     elif command == "turbo":
         Need(words,0,1,"turbo [0|1]")
         print("turbo" if link.Command("TURBO",*words) == "1" else "real")
-    elif command == "tape":
-        Need(words,0,1,"tape [name | -]")
-        at,name = (link.Command("TAPE",*[ Name(w) for w in words ],timeout = 60).split(" ") + [""])[:2]
-        print("{0}, at {1}%".format(bytes.fromhex(name).decode("utf-8") or "No tape",int(at,16)))
-    elif command == "rewind":
-        link.Command("REWIND")
+    elif command == "program":
+        Need(words,0,1,"program [name | -]")
+        print(bytes.fromhex(link.Command("PROGRAM",*[ Name(w) for w in words ],timeout = 60)).decode("utf-8") or "None")
     elif command == "disk":
         Need(words,0,2,"disk [drive] [name | -]")
         if words and words[0].lower() not in "abcd": raise ControlError("The drives are a to d")
@@ -595,8 +607,11 @@ def Run(link,words,args):
             name = link.Command("DISK",str("abcd".index(drive)),*[ Name(w) for w in words[1:] ],timeout = 60)
             print("{0} : {1}".format(drive,bytes.fromhex(name).decode("utf-8") or "nothing"))
     elif command == "chips":
-        data = bytes.fromhex(link.Command("CHIPS"))
-        for i,name in enumerate(("VIA","AY ")): print(name," ".join("{0:02X}".format(d) for d in data[i * 16:i * 16 + 16]))
+        Need(words,0,0,"chips")
+        d = bytes.fromhex(link.Command("CHIPS"))
+        print("POKEY",d[:16].hex(" ").upper())
+        print("PIA   A {0:02X} B {1:02X}, directions {2:02X} {3:02X}, controls {4:02X} {5:02X}".format(*d[16:22]))
+        print("ANTIC DMACTL {0:02X} CHACTL {1:02X} list {3:02X}{2:02X} PMBASE {4:02X} CHBASE {5:02X} NMIEN {6:02X} NMIST {7:02X}".format(*d[22:30]))
     elif command == "pause":
         link.Command("PAUSE")
     elif command == "resume":
@@ -636,12 +651,11 @@ def Run(link,words,args):
     elif command == "poke":
         Need(words,2,999,"poke <address> <byte> ...")
         WriteMemory(link,Number(words[0]),bytes(Number(w) & 0xFF for w in words[1:]))
-    elif command == "screen":
+    elif command == "screen":                                                   # The OS's, of 40 x 24
         Need(words,0,0,"screen")
-        Screen(link)
-    elif command == "nmi":
-        Need(words,0,0,"nmi")
-        link.Command("NMI")
+        at = int.from_bytes(ReadMemory(link,0x58,2),"little")
+        d = ReadMemory(link,at,960)
+        for y in range(24): print("".join(chr(c + 32 if c < 64 else c - 64 if c < 96 else c) if 0 <= (c + 32 if c < 64 else c) < 127 and not 64 <= c < 96 else " " for c in (b & 127 for b in d[y * 40:y * 40 + 40])).rstrip())
     elif command == "type":
         Need(words,1,999,"type <text>")
         TypeText(link," ".join(words))
