@@ -270,13 +270,6 @@ def PressKeys(link,text,seconds):                                               
 #
 #       The text on the screen. Attributes, which set colours and so on, are spaces.
 #
-def ScreenLines(link):
-    data = ReadMemory(link,0xBB80,40 * 28)
-    return [ "".join(chr(c & 0x7F) if (c & 0x7F) >= 0x20 and (c & 0x7F) < 0x7F else " " for c in data[y * 40:(y + 1) * 40]).rstrip() for y in range(28) ]
-
-def Screen(link):
-    print("\n".join(ScreenLines(link)))
-
 def TypeText(link,text):
     text = text.replace("\\n","\n")
     for at in range(0,len(text),200):
