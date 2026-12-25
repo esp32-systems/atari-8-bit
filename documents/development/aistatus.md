@@ -11,7 +11,7 @@ For whoever picks this up. Read it first, then `plans.md`.
 - `/aux/systems/common/reference.md` is how everything is done here.
 - **The board isn't yours.** The owner has to say, each time, and `/aux/systems/board.md` says who has it.
 - **Never commit ROMs or games.** They are in `build/` and `disks/`, which git ignores. Run `python3 /aux/systems/common/audit.py atari-8-bit` before any push.
-- It is https://github.com/esp32-systems/atari-8-bit, which is private. Pushing is routine.
+- It is https://github.com/esp32-systems/atari-8-bit, which is public. Pushing is routine, after the audit.
 
 ## Traps
 

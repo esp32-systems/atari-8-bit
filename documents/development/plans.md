@@ -6,7 +6,7 @@ All on 25th December 2026 :
 
 - "build an atarixl800 emulator in /aux/systems/atari-8-bit using the reference. I will give you roms and games". The reference is `/aux/systems/common/reference.md`.
 - "allow other models".
-- It goes to `esp32-systems/atari-8-bit`, private.
+- It goes to `esp32-systems/atari-8-bit`, public since version 1.0.
 - "target the atari 130xe instead". So the 130XE is what it is unless told otherwise, and what is tested first.
 
 ## Decisions
