@@ -232,7 +232,7 @@ class Storage:
 #
 # *******************************************************************************************
 
-FRAME_RATE = 1000000 / (312 * 64)                                               # 50.08 frames a second
+FRAME_RATE = 1789773 / (262 * 114)                                              # 59.92 frames a second, for NTSC. PAL is 49.86
 
 REGISTERS = ["A","X","Y","S","P","PC"]
 MODELS = [ "130xe","65xe","800xl","600xl","1200xl","800","400","xegs" ]              # atari_machine.h's order
@@ -365,7 +365,7 @@ def Measure(link,seconds,speed,cores):
             link.Command("PAUSE")
     us,cycles,busy,frames,drawn = [b[i] - a[i] for i in range(5)]
     print("{0} for {1:.1f} seconds".format("Flat out" if speed == 0 else "{0} times real speed".format(speed),us / 1e6))
-    print("  Frames          : {0:.1f} a second ({1:.2f} times real speed), {2:.1f} of them drawn".format(
+    print("  Frames          : {0:.1f} a second ({1:.2f} times NTSC's speed), {2:.1f} of them drawn".format(
         frames * 1e6 / us,frames * 1e6 / us / FRAME_RATE,drawn * 1e6 / us))
     print("  The CPU         : {0:.2f}MHz".format(cycles / us))
     print("  The machine     : {0:.1f}% of core 0, and of the rest, control, USB and waiting".format(busy * 100 / us))
