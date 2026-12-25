@@ -1,0 +1,17 @@
+  -model <name>      130xe (as it is without this), 65xe, 800xl, 600xl, 1200xl, 800,
+                     400 or xegs
+  -pal -ntsc         which television
+  -basic -nobasic    with BASIC, or not
+  -load <file>       a program, cartridge or disk (from the PC, not the storage) : starts it
+  -program <path>    a program (.xex) or cartridge (.car, .rom) on the storage
+  -a -b -c -d <path> a disk (.atr, .xfd) on the storage, in drive 1 to 4
+  -realdisk          disks at their real speed
+  -turbo             the 6502 as fast as it will go
+  -speed <n>         run at n times the speed, 1-16 ; 0 is flat out
+  -frames <n>        run for n frames, then close
+  -screenshot <file> save the display (a PPM file on the PC) when it closes
+  -dump <file>       save the RAM when it closes : 64K, then the 130XE's other 64K
+  -debug             start stopped, in the debugger (Scroll Lock)
+  -type <text>       type this once it is ready. \n is RETURN
+
+Example : atari8 -load game.xex

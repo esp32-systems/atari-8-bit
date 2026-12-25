@@ -1,0 +1,296 @@
+// *******************************************************************************************
+// *******************************************************************************************
+//
+//      Name :      atari_machine.c
+//      Purpose :   The Atari : its chips' addresses, interrupts, reset, and a frame.
+//      Date :      25th December 2026
+//      Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
+//
+// *******************************************************************************************
+// *******************************************************************************************
+//
+//      A frame is 262 lines (312 for PAL) of 114 cycles. ANTIC does each line when it starts, and says which of its cycles
+//      are left for the 6502. So the 6502 is counted in its own cycles, and they are turned into places in the line when it
+//      uses a chip. It is run up to what happens next : the end of the line, an interrupt, or a byte on the serial port.
+//
+//      WSYNC stops it until near the end of the line, where the next is about to be drawn.
+//
+
+#include <string.h>
+#include "common_module.h"
+#include "atari_machine.h"
+#ifdef CPU_DEBUGGER
+#include "cpu_debugger.h"
+#endif
+
+#define RATE_NTSC       (1789773)                                                   // Cycles a second
+#define RATE_PAL        (1773447)
+#define LINES_NTSC      (262)
+#define LINES_PAL       (312)
+#define DRAW_LATE       (2)                                                         // Colour clocks from the cycle a register is written in, to it being seen
+#define OPTION_FRAMES   (90)                                                        // How long it is held, to start without BASIC
+#define TURBO_LEAST     (2)                                                         // Times as fast
+#define TURBO_MOST      (64)
+
+static const ATARIMODEL models[MODELS] = {
+    { "130XE",64,true,true,true },{ "65XE",64,true,true,false },{ "800XL",64,true,true,false },{ "600XL",16,true,true,false },
+    { "1200XL",64,true,false,false },{ "800",48,false,false,false },{ "400",16,false,false,false },{ "XEGS",64,true,true,false }
+};
+
+ATARI atari;
+static ROMFILE roms[ATARI_ROMS];
+static int wantsModel = MODEL_130XE;
+static bool wantsPAL = false,hasBASIC = true,isPAL = false;
+static int64_t lineStart = 0;
+static int used = 0;                                                                // Of the 6502's cycles in this line. In turbo, there are rate for each
+static int rate = 1,budget = 0;
+static bool running = false;                                                        // The CPU is
+static bool isHalted = false;                                                       // By WSYNC
+static int sinceReset = 0;                                                          // Frames
+static int turboRate = TURBO_LEAST;
+static bool turbo = false;
+
+void ATASetModel(int model) { wantsModel = (model >= 0 && model < MODELS) ? model : MODEL_130XE; }
+int ATAGetModel(void) { return wantsModel; }
+const ATARIMODEL *KEEPINRAM(ATAGetModelInfo)(int model) { return &models[model]; }
+void ATASetPAL(bool on) { wantsPAL = on; }
+bool ATAIsPAL(void) { return wantsPAL; }
+void ATASetBASIC(bool on) { hasBASIC = on; }
+bool ATAHasBASIC(void) { return hasBASIC; }
+int ATAClockRate(void) { return isPAL ? RATE_PAL : RATE_NTSC; }
+int ATALine(void) { return atari.antic.line; }
+void ATASetTurbo(bool on) { turbo = on; }
+bool ATAGetTurbo(void) { return turbo; }
+
+/**
+ * @brief      After a frame : change turbo's speed for what is left of the time.
+ *
+ * @param[in]  taken  How long it took, in microseconds
+ * @param[in]  most   How long it can
+ */
+void ATAAdjustTurbo(int taken,int most) {
+    if (!turbo || taken <= 0) return;
+    int better = turboRate * most / taken;
+    if (better > turboRate + 1) better = turboRate + 1;                             // Slowly up, but straight down.
+    turboRate = (better < TURBO_LEAST) ? TURBO_LEAST : (better > TURBO_MOST) ? TURBO_MOST : better;
+}
+
+// *******************************************************************************************
+//
+//                                            Time
+//
+// *******************************************************************************************
+
+/**
+ * @return     The cycle in the line of one of the 6502's. Past the end of the line, ANTIC's aren't known yet.
+ */
+static inline int _CycleOf(int n) {
+    n /= rate;
+    return (n < atari.antic.free) ? atari.antic.freeAt[n] : ANT_CYCLES + n - atari.antic.free;
+}
+
+/**
+ * @return     The time of the last cycle of an instruction, that has left this many of what was asked for.
+ */
+static inline int _Cycle(int left) { return _CycleOf(running ? used + budget - left - 1 : used); }
+
+int64_t KEEPINRAM(ATAClock)(void) { return lineStart + _CycleOf(used); }
+
+static void KEEPINRAM(_CheckInterrupt)(void) { M65SetIRQ(&cpu6502,POKInterrupt(&atari.pokey) || PIAInterrupt(&atari.pia)); }
+
+// *******************************************************************************************
+//
+//                                         The chips
+//
+// *******************************************************************************************
+
+/**
+ * @brief      The PIA's outputs may have changed.
+ */
+static void KEEPINRAM(_Outputs)(void) {
+    if (models[atari.model].isXL) MEMSetPortB(PIAGetPins(&atari.pia,PIA_B));
+    DSKSetCommand(!PIAGetC2(&atari.pia,PIA_B));
+}
+
+/**
+ * @brief      Joysticks are read through the PIA, and their buttons through the GTIA.
+ */
+static void _Joysticks(void) {
+    const bool isXL = models[atari.model].isXL;
+    atari.pia.in[PIA_A] = (uint8_t)~((KEYGetPad(0) & 15) | ((KEYGetPad(1) & 15) << 4));
+    atari.pia.in[PIA_B] = isXL ? 0xFF : (uint8_t)~((KEYGetPad(2) & 15) | ((KEYGetPad(3) & 15) << 4));
+    for (int i = 0;i < 4;i++) atari.gtia.trigger[i] = (KEYGetPad(i) & PAD_FIRE) ? 0 : 1;
+    if (isXL) { atari.gtia.trigger[2] = 1;atari.gtia.trigger[3] = MEMHasCartridge(); } // (That one says if there is a cartridge.)
+}
+
+uint8_t KEEPINRAM(ATAReadChip)(uint16_t a,int left) {
+    const int cycle = _Cycle(left);
+    uint8_t d = 0xFF;
+    switch (a >> 8) {
+        case 0xD0:
+            GTIRun(&atari.gtia,cycle * 2 + DRAW_LATE);
+            return GTIRead(&atari.gtia,a & 31);
+        case 0xD2:  d = POKRead(&atari.pokey,a & 15,lineStart + cycle);break;
+        case 0xD3:  d = PIARead(&atari.pia,a & 3);break;
+        case 0xD4:  return ANTRead(&atari.antic,a & 15,cycle);
+        case 0xD5:  PRGAccess(a & 0xFF,0,false);return 0xFF;
+    }
+    _CheckInterrupt();
+    return d;
+}
+
+void KEEPINRAM(ATAWriteChip)(uint16_t a,uint8_t d,int left) {
+    const int cycle = _Cycle(left);
+    const int64_t now = lineStart + cycle;
+    switch (a >> 8) {
+        case 0xD0:
+            GTIRun(&atari.gtia,cycle * 2 + DRAW_LATE);
+            if ((a & 31) == 31) AUDSpeaker((d & 8) != 0,now);
+            GTIWrite(&atari.gtia,a & 31,d);
+            return;
+        case 0xD2:
+            POKWrite(&atari.pokey,a & 15,d,now);
+            if ((a & 15) <= POK_STIMER) AUDWrite(a & 15,d,now);
+            break;
+        case 0xD3:  PIAWrite(&atari.pia,a & 3,d);_Outputs();break;
+        case 0xD4:
+            if ((a & 15) == 10) { isHalted = true;M65Stop(&cpu6502); } else ANTWrite(&atari.antic,a & 15,d);
+            return;
+        case 0xD5:  PRGAccess(a & 0xFF,d,true);return;
+        default:    return;
+    }
+    _CheckInterrupt();
+    M65Stop(&cpu6502);                                                              // What happens next may have changed.
+}
+
+// *******************************************************************************************
+//
+//                                          Running
+//
+// *******************************************************************************************
+
+/**
+ * @brief      Run the 6502 up to a cycle of this line. It can go a few past it.
+ */
+static void KEEPINRAM(_RunTo)(int cycle) {
+    const ANTIC *a = &atari.antic;
+    while (true) {
+        if (isHalted) {                                                             // It goes on when the line gets to where WSYNC lets it.
+            int n = used / rate;
+            if (_CycleOf(used) >= ANT_SYNC_CYCLE && n < a->free) { used = a->free * rate;return; } // (That is in the next line.)
+            if (cycle < ANT_SYNC_CYCLE) return;
+            while (n < a->free && a->freeAt[n] < ANT_SYNC_CYCLE) n++;
+            used = n * rate;isHalted = false;
+        }
+        const int at = _CycleOf(used);
+        const int64_t now = lineStart + at;
+        POKRun(&atari.pokey,now);DSKRun(now);
+        _CheckInterrupt();
+        if (at >= cycle) return;
+        int64_t next = lineStart + cycle;
+        if (POKNext(&atari.pokey) < next) next = POKNext(&atari.pokey);
+        if (DSKNext() < next) next = DSKNext();
+        const int to = (next <= now) ? at + 1 : (int)(next - lineStart);
+        int n = used / rate;
+        while (n < a->free && a->freeAt[n] < to) n++;
+        budget = n * rate - used;
+        if (budget <= 0) budget = 1;
+        running = true;
+        #ifdef CPU_DEBUGGER
+        int done = DBGExecute(budget);
+        #else
+        int done = CPUExecute6502(budget);
+        #endif
+        running = false;
+        if (__builtin_expect(cpu6502.jammed,0)) {                                   // (It is charged for them all.)
+            const int left = cpu6502.jamLeft;
+            if (DSKTrapped()) done -= left - 1;
+        }
+        if (done <= 0 && !COMAppRunning()) return;                                  // Closed, in the debugger
+        ATAGetStatistics()->cycles += done;
+        used += done;
+    }
+}
+
+/**
+ * @brief      Run a frame.
+ *
+ * @param[in]  draw  Show it
+ */
+void KEEPINRAM(ATARunFrame)(bool draw) {
+    static ATARILINE l;
+    ANTIC *a = &atari.antic;
+    const int now = turbo ? turboRate : 1;
+    KEYUpdate();_Joysticks();
+    if (sinceReset < OPTION_FRAMES) {                                               // The XL's OS leaves BASIC out if OPTION is held.
+        sinceReset++;
+        if (models[atari.model].hasBASIC && (!hasBASIC || PRGIsProgram())) atari.gtia.consoleKeys &= ~CONSOLE_OPTION;
+    }
+    for (int line = 0;line < a->lines;line++) {
+        const int over = used - a->free * rate;                                     // The last instruction can go past the end of its line.
+        const bool isPicture = ANTLine(a,line);
+        used = (over > 0) ? over : 0;
+        if (line == 0 && now != rate) { used = used / rate * now;rate = now; }
+        if (a->hasMissiles) GTISetMissiles(&atari.gtia,a->missile,line);
+        for (int i = 0;i < 4 && a->hasPlayers;i++) GTISetPlayer(&atari.gtia,i,a->player[i],line);
+        GTIStartLine(&atari.gtia,isPicture ? a->field : NULL);
+        const uint8_t why = (line == ANT_LAST_LINE) ? ANT_VBI : ANTIsLastRow(a) ? ANT_DLI : 0;
+        if (why != 0) {
+            _RunTo(ANT_NMI_CYCLE);
+            a->nmist = why;
+            if (a->nmien & why) M65NMI(&cpu6502);
+        }
+        _RunTo(ANT_CYCLES);
+        if (isPicture) {
+            GTIRun(&atari.gtia,GTI_LINE);
+            if (draw) { l.line = line - ANT_FIRST_LINE;memcpy(l.pixels,atari.gtia.pixels,GTI_PIXELS);VIDLine(&l); }
+        }
+        lineStart += ANT_CYCLES;
+    }
+    AUDAdvance(lineStart);
+    DSKUpdate();
+}
+
+/**
+ * @brief      RESET is a key. On the XL and XE it resets everything. On the 400 and 800 it is an NMI.
+ */
+void ATAPressReset(void) {
+    if (!models[atari.model].isXL) { atari.antic.nmist = ANT_RESET;M65NMI(&cpu6502);return; }
+    ANTReset(&atari.antic,isPAL ? LINES_PAL : LINES_NTSC);PIAReset(&atari.pia);
+    POKReset(&atari.pokey,lineStart);
+    used = 0;isHalted = false;sinceReset = 0;
+    _Joysticks();_Outputs();
+    CPUReset6502();
+}
+
+void ATAReset(void) {
+    atari.model = wantsModel;isPAL = wantsPAL;
+    MEMReset();
+    PIAReset(&atari.pia);
+    ANTSetMemory(&atari.antic,MEMGetAnticPages());
+    ANTReset(&atari.antic,isPAL ? LINES_PAL : LINES_NTSC);
+    GTIReset(&atari.gtia,isPAL);
+    atari.pokey.sent = DSKSent;
+    POKReset(&atari.pokey,lineStart);
+    AUDReset(lineStart);
+    DSKReset();
+    PRGReset();
+    used = 0;isHalted = false;sinceReset = 0;
+    _Joysticks();_Outputs();
+    CPUReset6502();
+    #ifdef CPU_DEBUGGER
+    DBGAfterReset();
+    #endif
+    VIDSetPAL(isPAL);
+    VIDRedraw();
+}
+
+bool ATAInitialise(void) { return MEMInitialise() && POKInitialise() && VIDInitialise(); }
+
+/**
+ * @brief      Give it its ROMs.
+ *
+ * @param[in]  files  They are in ATARIROM's order, and stay where they are
+ */
+void ATASetROMs(const ROMFILE *files) { memcpy(roms,files,sizeof(roms)); }
+const uint8_t *ATAGetROM(int rom) { return roms[rom].data; }
