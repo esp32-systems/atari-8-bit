@@ -2,7 +2,7 @@
 
 For whoever picks this up. Read it first, then `plans.md`.
 
-**It works on the PC, and builds for the board. It has never been on the board.** It is an Atari 130XE, or a 65XE, 800XL, 600XL, 1200XL, 800, 400 or XEGS. All of them start. 25 games have been played, and 16 more started : see `../validation.md`. Nobody has listened to it.
+**It works on the PC, and on the board**, where BASIC is at full speed and the owner has tried two games. It is an Atari 130XE, or a 65XE, 800XL, 600XL, 1200XL, 800, 400 or XEGS. All of them start. 25 games have been played, and 16 more started : see `../validation.md`. Nobody has listened to it.
 
 ## The rules
 

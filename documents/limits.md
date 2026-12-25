@@ -12,4 +12,3 @@
 
 - ANTIC reads a whole line when it starts. A change to the screen's memory in the middle of a line is seen in the next.
 - The colours are worked out, not measured.
-- It hasn't been on the board yet.

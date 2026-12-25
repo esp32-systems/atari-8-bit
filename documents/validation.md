@@ -1,6 +1,6 @@
 # Programs that were tried
 
-From the archive that the owner supplied. None is in the repository. All on 25th December 2026, on the PC, as an NTSC 130XE without BASIC unless it says otherwise. The pictures were looked at. The sound wasn't listened to.
+From the archive that the owner supplied. None is in the repository. All on 25th December 2026, on the PC but for those under "On the board", as an NTSC 130XE without BASIC unless it says otherwise. The pictures were looked at. The sound wasn't listened to.
 
 ## Played
 
@@ -16,6 +16,10 @@ These were got into play, and answered the joystick or keys.
 | Satan's Hollow | When WSYNC ends. The picture is as MAME's |
 | Spider City | Players moved in the middle of a line |
 | Surf's Up | When WSYNC ends : the horizon is straight, and still |
+
+## On the board
+
+The owner tried Dimension X and Ballblazer on the Olimex board, and both seemed all right. BASIC runs there at 60 frames a second, with 52% of core 0. The games' speed hasn't been measured.
 
 ## Started
 
