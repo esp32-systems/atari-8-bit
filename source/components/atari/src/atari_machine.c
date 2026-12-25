@@ -179,10 +179,11 @@ static void KEEPINRAM(_RunTo)(int cycle) {
     while (true) {
         if (isHalted) {                                                             // It goes on when the line gets to where WSYNC lets it.
             int n = used / rate;
-            if (_CycleOf(used) >= ANT_SYNC_CYCLE && n < a->free) { used = a->free * rate;return; } // (That is in the next line.)
+            if (n >= a->free) return;                                               // (That is in the next line.)
+            if (_CycleOf(used) >= ANT_SYNC_CYCLE) { used = a->free * rate;return; }
             if (cycle < ANT_SYNC_CYCLE) return;
             while (n < a->free && a->freeAt[n] < ANT_SYNC_CYCLE) n++;
-            used = n * rate;isHalted = false;
+            used = (n - 1) * rate;isHalted = false;                                 // It had done one more before it stopped.
         }
         const int at = _CycleOf(used);
         const int64_t now = lineStart + at;
