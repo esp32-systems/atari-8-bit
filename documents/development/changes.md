@@ -2,6 +2,7 @@
 
 ## 25th December 2026
 
+- **Version 1.0.**
 - Tests for ANTIC, the GTIA, POKEY, the PIA and the cassette.
 - Tapes, quickly or as they did, and saving to them.
 - Run on the board for the first time : full speed, and nothing had to be changed.

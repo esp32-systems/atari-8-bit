@@ -41,11 +41,10 @@ All on 25th December 2026 :
 - [x] 12. Real programs, compared with MAME, and what that finds put right
 - [x] 13. The rest of the documents
 - [x] 14. Run it on the board
-- [ ] 15. Version 1.0
+- [x] 15. Version 1.0
 
 ## Put off till later
 
 | Question | What was done meanwhile |
 | --- | --- |
 | The 130XE's own BASIC, revision C (`co24947a.rom`), wasn't supplied by itself | It is in the XEGS's ROM, which was, and is used from there |
-| Version 1.0 needs a last check on the board, with GitHub's file | Everything else for it is done. The owner will be asked |

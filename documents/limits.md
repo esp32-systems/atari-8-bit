@@ -16,4 +16,4 @@
 
 ## Speed, on the board
 
-Eight games, and BASIC, all keep to 60 frames a second, with every frame drawn. The machine takes 49 to 63% of core 0 (`validation.md` has each). PAL, turbo and tapes haven't been measured there.
+Eight games, and BASIC, all keep to 60 frames a second, with every frame drawn. The machine takes 49 to 63% of core 0 (`validation.md` has each). PAL keeps to 50. In turbo, BASIC is about six times quicker, and International Karate's 6502 twice. A tape loads quickly there too.
