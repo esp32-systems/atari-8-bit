@@ -25,17 +25,18 @@ All on 25th December 2026 :
 
 ## Phases
 
-- [ ] 1. This plan, `hardware.md`, `aistatus.md`, and a local repository
-- [ ] 2. The framework, renamed. `testdisplay` runs on the PC, and builds for the board
+- [x] 1. This plan, `hardware.md`, `aistatus.md`, and a local repository
+- [x] 2. The framework, renamed. `testdisplay` runs on the PC, and builds for the board
 - [ ] 3. The 6502, tested, then its speed in the real memory map on the board. *Done when it is known to take under 25% of core 0, or made quicker*
-- [ ] 4. Memory, with the 130XE's banks, the PIA, POKEY's timers, and ANTIC's timing and interrupts. *Done when the ROM waits for a key*
-- [ ] 5. The picture and the keyboard. *Done when a typed program runs*
-- [ ] 6. Programs (`.xex`), cartridges and disks (`.atr`), the quick way
+- [x] 4. Memory, with the 130XE's banks, the PIA, POKEY's timers, and ANTIC's timing and interrupts. *Done when the ROM waits for a key*
+- [x] 5. The picture and the keyboard. *Done when a typed program runs*
+- [x] 6. Programs (`.xex`), cartridges and disks (`.atr`), the quick way
 - [ ] 7. The menu and settings
-- [ ] 8. The sound
-- [ ] 9. Disks through the serial port, and tapes (`.cas`)
+- [x] 8. The sound
+- [x] 9a. Disks through the serial port
+- [ ] 9b. Tapes (`.cas`)
 - [ ] 10. Turbo
-- [ ] 11. The other models
+- [x] 11. The other models
 - [ ] 12. Real programs, compared with MAME, and what that finds put right
 - [ ] 13. The rest of the documents
 - [ ] 14. Run it on the board
@@ -45,6 +46,5 @@ All on 25th December 2026 :
 | Question | What was done meanwhile |
 | --- | --- |
 | Where does it go on GitHub ? | It is a local repository. `esp32-systems/atari-8-bit`, private, would be like the others |
-| The 130XE's own BASIC, revision C (`co24947a.rom`), hasn't been supplied | Revision B is used if it isn't there |
-| The XEGS's ROM (`c101687.rom`) hasn't either | The XEGS will need it |
+| The 130XE's own BASIC, revision C (`co24947a.rom`), wasn't supplied by itself | It is in the XEGS's ROM, which was, and is used from there |
 | When may the board be used ? | Everything is on the PC. When it may be, `/aux/systems/board.md` says how it is shared |

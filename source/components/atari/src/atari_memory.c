@@ -108,7 +108,7 @@ static void KEEPINRAM(_Map)(void) {
         if (p >= LEFT_CARTRIDGE && p < OS) {
             if (cartridge[1] != NULL) rom = cartridge[1] + (p - LEFT_CARTRIDGE) * 256;
             else if (game != NULL && (port & PORT_NO_BASIC) && !(port & PORT_NO_GAME)) rom = game + (p - LEFT_CARTRIDGE) * 256;
-            else if (basic != NULL && !(m->isXL && (port & PORT_NO_BASIC))) rom = basic + (p - LEFT_CARTRIDGE) * 256;
+            else if (basic != NULL && !(m->hasBASIC && (port & PORT_NO_BASIC))) rom = basic + (p - LEFT_CARTRIDGE) * 256;
         }
         if (p >= CHIPS && p < CHIPS_END) { readPage[p] = fetchPage[p] = anticPage[p] = NULL;writePage[p] = NULL;continue; }
         if (p >= OS && (port & PORT_OS) && osPage[p - OS] != NULL) rom = osPage[p - OS];
@@ -124,7 +124,7 @@ static void KEEPINRAM(_Map)(void) {
 
 void KEEPINRAM(MEMSetPortB)(uint8_t pins) { if (pins != atariMemory.portB) { atariMemory.portB = pins;_Map(); } }
 void MEMSetCartridge(const uint8_t *low,const uint8_t *high) { cartridge[0] = low;cartridge[1] = high;_Map(); }
-bool MEMHasCartridge(void) { return cartridge[1] != NULL; }
+bool MEMHasCartridge(void) { return cartridge[1] != NULL || (basic != NULL && !ATAGetModelInfo(atari.model)->hasBASIC); }
 void MEMSetTrap(bool on) { isTrapOn = on;_Map(); }
 
 static void _SetOS(int page,int rom,int size) {
@@ -154,7 +154,7 @@ void MEMReset(void) {
     }
     basic = NULL;game = (atari.model == MODEL_XEGS) ? ATAGetROM(ROM_XEGS) : NULL;
     const bool isXE = atari.model == MODEL_130XE || atari.model == MODEL_65XE || atari.model == MODEL_XEGS;
-    if (ATAGetModelInfo(atari.model)->hasBASIC || ATAHasBASIC()) {
+    if (ATAGetModelInfo(atari.model)->hasBASIC || (ATAHasBASIC() && !PRGIsProgram())) {      // (On the others it is a cartridge.)
         static const int best[2][3] = { { ROM_BASIC_B,ROM_BASIC_C,ROM_BASIC_A },{ ROM_BASIC_C,ROM_BASIC_B,ROM_BASIC_A } };
         for (int i = 0;i < 3 && basic == NULL;i++) basic = ATAGetROM(best[isXE][i]);
     }
