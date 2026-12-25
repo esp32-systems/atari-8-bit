@@ -1,6 +1,6 @@
 # The machine
 
-Facts about the real one that the code depends on. **None has been checked here yet** : each is to be marked when a program or MAME has shown it.
+Facts about the real one that the code depends on. They are generally known, and programs that depend on them work. The cycles, lines, timers and noises are what the tests check too (`tests.md`).
 
 ## Time
 
@@ -14,7 +14,7 @@ Facts about the real one that the code depends on. **None has been checked here 
 - A cycle is two colour clocks, and a colour clock is two high resolution pixels.
 - The picture is lines 8 to 247. The vertical blank's NMI is in line 248, and a display list interrupt in the last line of its mode, both at cycle 8.
 - **ANTIC takes cycles from the 6502** : 9 a line to refresh the memory, and one for each byte of the display list, players, missiles, the screen and characters.
-- Writing to WSYNC stops the 6502 until cycle 105.
+- Writing to WSYNC stops the 6502 until cycle 105, after one more cycle. Dimension X's loop depends on that one.
 
 ## Addresses
 

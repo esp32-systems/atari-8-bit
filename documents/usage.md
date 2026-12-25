@@ -16,11 +16,12 @@ It needs a C compiler, CMake and SDL3. `build/atari8 --help` lists the options.
 | `-model <name>` | `130xe` (as it is without this), `65xe`, `800xl`, `600xl`, `1200xl`, `800`, `400`, `xegs` |
 | `-pal` `-ntsc` | Which television. It is NTSC without either |
 | `-basic` `-nobasic` | With BASIC, or not. On an XEGS, not is without its keyboard, so it starts Missile Command |
-| `-load <file>` | A disk, program or cartridge from the PC. It starts it |
+| `-load <file>` | A disk, program, cartridge or tape from the PC. It starts it |
 | `-program <path>` | A program or cartridge on the storage |
+| `-tape <path>` | A tape on the storage. If it isn't there, it is an empty one, to save on |
 | `-a` `-b` `-c` `-d` `<path>` | A disk on the storage, in drive 1 to 4 |
 | `-artifacts` `-artifacts2` | The colours that an NTSC television makes of high resolution, which Choplifter, Drol and others are drawn for. The second has them the other way round |
-| `-realdisk` | Disks at their real speed. Some games have loaders of their own, which always go at that speed |
+| `-realdisk` | Disks and tapes at their real speed. Some games have loaders of their own, which always go at that speed |
 | `-turbo` | The 6502 as fast as it will go |
 | `-speed <n>` | Times real speed, 1 to 16. 0 is flat out |
 | `-type <text>` | Type it when BASIC is ready. `\n` is RETURN |
@@ -42,12 +43,13 @@ Gamepads are the joysticks. The number pad is the first one too : 8, 2, 4 and 6,
 
 ## The menu
 
-It chooses the model, the television, artifact colours, BASIC, the disks, and the program or cartridge. Most are used from the next restart. What you choose is kept in `atari8.cfg`, which on the board is in `/atari8` on the SD card.
+It chooses the model, the television, artifact colours, BASIC, the disks, the tape, and the program or cartridge. Most are used from the next restart. What you choose is kept in `atari8.cfg`, which on the board is in `/atari8` on the SD card.
 
 ## Files
 
 | | |
 | --- | --- |
 | `.atr` `.xfd` | Disks. What is written to them is saved, a second after the last of it |
+| `.cas` | Tapes. "Restart, and load it" in the menu does the rest : it takes about half a minute, as the Atari waits for the tape to start. CSAVE and the like go on the end of it |
 | `.xex` `.com` | Programs. They are loaded without DOS |
 | `.car` `.rom` `.bin` | Cartridges. Without a `.car` header, only 8K and 16K ones |

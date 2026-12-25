@@ -22,8 +22,8 @@ build/atari8 -model 800 -headless -speed 0 -frames 1300 -type 'PRINT 6*7\n' -scr
 build/atari8 -nobasic -load game.atr -headless -speed 0 -frames 1500 -screenshot 3.ppm
 ```
 
-2. Run the tests in `source/components/cpu6502/test`. All should pass.
-3. When GitHub has built it, `python3 source/scripts/flash.py` puts its file on the board, if the owner says that the board can be used. Then the same three, with `control.py` : `reset`, `type`, `shot`, and `cores` for the speed, which should be 50 frames a second.
+2. Run the six tests in `tests.md`. All should pass.
+3. When GitHub has built it, `python3 source/scripts/flash.py` puts its file on the board, if the owner says that the board can be used. Then the same three, with `control.py` : `reset`, `type`, `shot`, and `cores` for the speed, which should be 60 frames a second.
 
 If all that is right :
 

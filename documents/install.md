@@ -57,4 +57,4 @@ If the window lists ROMs instead, those files are missing or have the wrong name
 
 ### Loading a game
 
-Copy your disks (`.atr`), programs (`.xex`) and cartridges (`.car`, `.rom`) into the same folder as `atari8.exe`. Press Print Screen to open the menu, choose one, then "Restart". Most games need "BASIC" to be off. `usage.md` describes the rest.
+Copy your disks (`.atr`), programs (`.xex`), tapes (`.cas`) and cartridges (`.car`, `.rom`) into the same folder as `atari8.exe`. Press Print Screen to open the menu, choose one, then "Restart". Most games need "BASIC" to be off. `usage.md` describes the rest.

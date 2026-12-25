@@ -39,6 +39,12 @@ All eight keep to 60 frames a second, with every frame drawn. This is how much o
 
 These got to a title, a menu or a demonstration, and weren't taken further : Bruce Lee, Cosmic Balance (past where POKEY's timers can stop it), Dandy, Dropzone, Elektra Glide, Ghostbusters (as far as its first questions), International Karate, Jumpman Junior, Mail Order Monsters, Micro League Baseball, M.U.L.E. (on an 800, with four players offered), Seven Cities of Gold, Two Gun, Ultima II and III (the pinball tables of those names), Yoomp!
 
+## Tapes
+
+Cassette 50, both sides : all 50 of its BASIC programs load, run, and get to a title, instructions or a game. Parachute stops with an error if no key is pressed for some seconds. That is its own mistake : its colour counter goes past 255.
+
+At real speed the first was loaded by a 130XE, as NTSC and PAL, and by an 800. A program saved at real speed loaded again. Tapes that start by themselves were tried only with one made for it.
+
 ## Doesn't start
 
 Clonus : side A stops at an empty screen, as it does in MAME. Side B is a DOS disk, and gets to its menu.

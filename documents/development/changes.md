@@ -1,0 +1,10 @@
+# Changes, newest first
+
+## 25th December 2026
+
+- Tests for ANTIC, the GTIA, POKEY, the PIA and the cassette.
+- Tapes, quickly or as they did, and saving to them.
+- Run on the board for the first time : full speed, and nothing had to be changed.
+- The colours that an NTSC television makes of high resolution.
+- WSYNC is to the cycle, which Dimension X and Mail Order Monsters need.
+- The first version. Eight models, disks, programs, cartridges, sound, joysticks, the menu, debugger and `control.py`.
