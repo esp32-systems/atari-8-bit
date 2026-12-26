@@ -1,5 +1,7 @@
 # Where it has got to
 
+**Version 1.1 is released**, and its own files were tried on Linux, Windows (Wine) and the board, where it keeps to full speed (26th December 2026).
+
 For whoever picks this up. Read it first, then `plans.md`.
 
 **It works, on the PC and on the board.** It is an Atari 130XE, or a 65XE, 800XL, 600XL, 1200XL, 800, 400 or XEGS, PAL or NTSC. It has disks, tapes, programs and cartridges. 25 games have been played, 16 more started, and 50 loaded from tape : see `../validation.md`. On the board, eight games keep to 60 frames a second, with 63% of core 0 at most.

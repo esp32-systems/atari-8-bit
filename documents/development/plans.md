@@ -42,7 +42,7 @@ All on 25th December 2026 :
 - [x] 13. The rest of the documents
 - [x] 14. Run it on the board
 - [x] 15. Version 1.0
-- [ ] 16. Version 1.1 : empty disks and tapes, and less of core 0
+- [x] 16. Version 1.1 : empty disks and tapes, and less of core 0
 
 ## Put off till later
 
