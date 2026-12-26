@@ -110,6 +110,7 @@ void KEYHoldConsole(uint8_t keys);                                              
 //      atari_disk.c
 bool DSKInsert(int drive,const char *name);                                         // An .atr or .xfd file on the storage, or "" for none
 bool DSKInsertData(int drive,const char *name,uint8_t *data,int size);              // Or one that has been read (freed here)
+bool DSKCreate(const char *name);                                                   // Make an empty one's file : .atr, for DOS 2
 const char *DSKWhere(int drive);
 void DSKSetFast(bool on);                                                           // Catch the OS's routine
 bool DSKGetFast(void);

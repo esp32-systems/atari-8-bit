@@ -85,6 +85,28 @@ static int _Offset(const DISK *d,int sector) {                                  
 }
 static int _SizeOf(const DISK *d,int sector) { return (sector <= BOOT_SECTORS) ? SMALL : d->sectorSize; }
 
+/**
+ * @brief      Make an empty disk's file, as DOS 2 formats one, but without what starts it : what is free, and a directory.
+ */
+bool DSKCreate(const char *name) {
+    enum { COUNT = 720,SIZE = 128,FREE = 707,FREE_AT = 360,DIRECTORY_END = 368,MAP_AT = 10,HEADER = 16 };
+    static const uint8_t header[HEADER] = { 0x96,0x02,(COUNT * SIZE / 16) & 0xFF,(COUNT * SIZE / 16) >> 8,SIZE };
+    static uint8_t sector[SIZE];
+    const int32_t h = STGIsAvailable() ? FSOpenMode((char *)name,FSMODE_CREATE | FSMODE_WRITE) : -1;
+    bool ok = h >= 0;
+    if (ok) ok = FSWrite(h,(uint8_t *)header,HEADER) == HEADER;
+    for (int s = 1;s <= COUNT && ok;s++) {
+        memset(sector,0,sizeof(sector));
+        if (s == FREE_AT) {
+            sector[0] = 2;sector[1] = sector[3] = FREE & 0xFF;sector[2] = sector[4] = FREE >> 8;
+            for (int i = 4;i < COUNT;i++) if (i < FREE_AT || i > DIRECTORY_END) sector[MAP_AT + (i >> 3)] |= 0x80 >> (i & 7);
+        }
+        ok = FSWrite(h,sector,SIZE) == SIZE;
+    }
+    if (h >= 0) ok = FSClose(h) >= 0 && ok;
+    return ok;
+}
+
 bool DSKInsertData(int drive,const char *name,uint8_t *data,int size) {
     DISK *d = &disks[drive],new = { .sectorSize = SMALL };
     if (size < SMALL) { free(data);return false; }
