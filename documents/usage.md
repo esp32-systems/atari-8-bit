@@ -50,6 +50,6 @@ It chooses the model, the television, artifact colours, BASIC, the disks, the ta
 | | |
 | --- | --- |
 | `.atr` `.xfd` | Disks. What is written to them is saved, a second after the last of it. "(make an empty one here)" in the menu makes one, ready for DOS 2 to save to |
-| `.cas` | Tapes. "(make an empty one here)" makes one to save on. "Restart, and load it" in the menu does the rest : it all goes flat out while the tape is being read, so it takes some seconds. CSAVE and the like go on the end of it |
+| `.cas` | Tapes. "(make an empty one here)" makes one to save on. "Restart, and load it" in the menu does the rest : it all goes flat out while the tape is being read. The real computer reads it, so it takes as long as the CPU needs for that. A tape that starts by itself is started without BASIC. CSAVE and the like go on the end of it |
 | `.xex` `.com` | Programs. They are loaded without DOS |
 | `.car` `.rom` `.bin` | Cartridges. Without a `.car` header, only 8K and 16K ones |

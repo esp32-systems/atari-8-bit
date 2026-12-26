@@ -230,8 +230,8 @@ bool DSKTrapped(void) {
     for (int i = 0;i < 12;i++) block[i] = MEMPeek(DCB + i);
     const int drive = block[0] + block[1] - 1 - FIRST_DRIVE,sector = block[10] | (block[11] << 8);
     const uint16_t buffer = block[4] | (block[5] << 8);
-    if (block[0] == RECORDER && isFast) {
-        const int count = block[8] | (block[9] << 8),status = (block[3] & 0x80) ? TPEWrite(buffer,count) : TPERead(buffer,count);
+    if (block[0] == RECORDER && isFast && (block[3] & 0x80)) {                      // (It reads one itself.)
+        const int status = TPEWrite(buffer,block[8] | (block[9] << 8),(block[11] & 0x80) != 0);
         if (status >= 0) { _Return(status);return true; }
     }
     if (drive == 0 && PRGIsProgram() && block[2] != 'S') { PRGStart();return true; }

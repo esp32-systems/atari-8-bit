@@ -286,7 +286,7 @@ void KEEPINRAM(ATARunFrame)(bool draw) {
     KEYUpdate();_Joysticks();TPEUpdate();
     if (sinceReset < OPTION_FRAMES) {                                               // The XL's OS leaves BASIC out if OPTION is held.
         sinceReset++;
-        if (models[atari.model].hasBASIC && ((!hasBASIC && atari.model != MODEL_XEGS) || PRGIsProgram())) atari.gtia.consoleKeys &= ~CONSOLE_OPTION;
+        if (models[atari.model].hasBASIC && ((!hasBASIC && atari.model != MODEL_XEGS) || PRGIsProgram() || TPEIsBooting())) atari.gtia.consoleKeys &= ~CONSOLE_OPTION;
     }
     for (int line = 0;line < a->lines;line++) {
         const int over = used - a->free * rate;                                     // The last instruction can go past the end of its line.

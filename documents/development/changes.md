@@ -3,7 +3,9 @@
 ## 26th December 2026 : since version 1.1
 
 - **The board's green LED flashes while something loads.**
-- **Tapes load in seconds** : everything goes flat out while one is being read, where the Atari waited at its real speed. "Disks and tapes" in the menu has the real speed too.
+- **Tapes load quicker** : everything goes flat out while one is being read. "Disks and tapes" in the menu has the real speed too.
+- **More tapes load.** The Atari's own OS reads them now, and no part is skipped : Boulder Dash needs that. One that starts by itself has BASIC left out, as if OPTION was held : Zeppelin and Fort Apocalypse need that.
+- What is saved with `LIST"C:"` can be read again. All but its first part was lost, unless the tape was at its real speed.
 - **In a list of files, a letter goes to the first name that starts with it**, and again to the next.
 
 ## 26th December 2026

@@ -133,6 +133,7 @@ int TPEPercent(void);
 void TPERewind(void);
 bool TPEIsBASIC(void);                                                              // For CLOAD. Others start by themselves
 void TPEStart(void);                                                                // After ATAReset() : start it. For BASIC, type CLOAD too
+bool TPEIsBooting(void);                                                            // One that starts by itself is being started
 void TPEReset(void);                                                                // 
 void TPEUpdate(void);                                                               // Each frame
 void TPESetMotor(bool on);
@@ -143,8 +144,7 @@ int64_t TPENext(void);
 bool TPEIsLow(int64_t now);                                                         // The signal
 void TPELoseByte(int64_t now);                                                      // POKEY's receiver has been reset.
 void TPESent(uint8_t d,int64_t at,int bitCycles);                                   // From POKEY
-int TPERead(uint16_t to,int count);                                                 // At once, for the OS's routine. TPE_xxx, or -1 : there is no tape
-int TPEWrite(uint16_t from,int count);
+int TPEWrite(uint16_t from,int count,bool isClose);                                 // At once, for the OS's routine. TPE_xxx, or -1 : there is no tape
 bool DSKTrapped(void);                                                              // The CPU has stopped : false if it wasn't one of these
 //      atari_program.c
 bool PRGInsert(const char *name);                                                   // An .xex, .com, .rom or .car file on the storage, or "" for none

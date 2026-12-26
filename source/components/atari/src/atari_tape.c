@@ -12,8 +12,8 @@
 //      The signal goes into POKEY, a byte at a time, and as it is for a program that measures its speed (SKSTAT). Such programs, and
 //      all of them with the disks at their real speed, take as long as they did.
 //
-//      The quick way catches the OS's own routine, which the drive has too (see atari_disk.c). There, a block that nothing is listening
-//      for waits, so none is missed.
+//      The quick way only runs everything flat out. The OS reads the tape itself, as some loaders depend on how it does (Boulder Dash).
+//      Saving catches the OS's own routine, which the drive has too (see atari_disk.c).
 //
 
 #include <stdlib.h>
@@ -26,10 +26,10 @@
 #define TAPE_MOST       (8 * 1024 * 1024)
 #define SAVE_FRAMES     (60)                                                        // It is written when there has been nothing for this long.
 #define LISTEN_READS    (8)                                                         // Something that reads the signal does it at least so many times in a frame. (The OS's keyboard does it once.)
-#define LEAD_MS         (10)                                                        // A block that is held starts this long after it is wanted.
 
 #define FIRST_GAP       (20000)                                                     // Milliseconds, before the first block that is recorded,
-#define NEXT_GAP        (260)                                                       // and before others.
+#define NEXT_GAP        (260)                                                       // before others,
+#define STOPPED_GAP     (3000)                                                      // and before others, if the motor stops between them.
 
 #define BOOT_HOLD       (120)                                                       // Frames that START is held
 #define BOOT_EVERY      (60)                                                        // Then RETURN this often, until the motor goes on,
@@ -124,16 +124,9 @@ void KEEPINRAM(TPESetMotor)(bool on) {
     if (data != NULL) TAPSetMotor(&tape,on,now);
 }
 
-/**
- * @brief      In the quick way, a block that nobody is waiting for doesn't go past.
- */
-static bool _IsHeld(int64_t now) {
-    return DSKGetFast() && !(atari.pokey.irqEnabled & POK_RECEIVED) && !isListening && reads < LISTEN_READS && TAPIsBetween(&tape,now);
-}
-
 void KEEPINRAM(TPERun)(int64_t now) {
     if (!isMotorOn || data == NULL) return;
-    if (_IsHeld(now)) TAPHold(&tape,now + LEAD_MS * tape.clock / 1000); else wantedAt = now;
+    if ((atari.pokey.irqEnabled & POK_RECEIVED) || isListening || reads >= LISTEN_READS || !TAPIsBetween(&tape,now)) wantedAt = now;
     int d;
     while ((d = TAPRun(&tape,now)) >= 0) POKReceive(&atari.pokey,d);
 }
@@ -145,21 +138,6 @@ void TPELoseByte(int64_t now) { TAPLoseByte(&tape,now); }
 bool TPEIsLow(int64_t now) {
     reads++;
     return isMotorOn && data != NULL && TAPIsLow(&tape,now);
-}
-
-/**
- * @brief      The OS wants a block, and is given it at once.
- *
- * @return     What the OS's routine would say, or -1 : there is no tape
- */
-int TPERead(uint16_t to,int count) {
-    if (data == NULL) return -1;
-    int length;
-    const uint8_t *block = TAPBlock(&tape,&length,ATAClock());
-    if (block == NULL) return TPE_TIMEOUT;
-    for (int i = 0;i < count && i < length;i++) MEMPoke(to + i,block[i]);
-    if (length <= count) return TPE_TIMEOUT;
-    return (DSKSum(block,count) == block[count]) ? TPE_OK : TPE_BAD_SUM;
 }
 
 // *******************************************************************************************
@@ -210,10 +188,15 @@ void TPESent(uint8_t d,int64_t at,int bitCycles) {
     sentUntil = at;
 }
 
-int TPEWrite(uint16_t from,int count) {
+/**
+ * @brief      The OS saves a block, and it is done at once.
+ *
+ * @param[in]  isClose  The motor isn't stopped before the next. (If it is, that needs time to be ready when it starts again.)
+ */
+int TPEWrite(uint16_t from,int count,bool isClose) {
     if (data == NULL) return -1;
     const bool isFirst = blockAt < 0;
-    _StartBlock(isFirst ? FIRST_GAP : NEXT_GAP,600);
+    _StartBlock(isFirst ? FIRST_GAP : (isClose ? NEXT_GAP : STOPPED_GAP),600);
     uint8_t *block = malloc(count + 1);
     if (block == NULL) return TPE_TIMEOUT;
     for (int i = 0;i < count;i++) block[i] = MEMPeek(from + i);
@@ -251,9 +234,14 @@ bool TPEIsBASIC(void) {
 
 /**
  * @brief      Start it, after a reset. One that starts by itself has START held for it, then RETURN, as people did. For BASIC,
- *             somebody else types CLOAD, and this types RUN afterwards.
+ *             somebody else types CLOAD, and this types RUN afterwards. The other kind is started without BASIC, as some need its memory.
  */
-void TPEStart(void) { starting = TPEIsBASIC() ? WAITS_FOR_CLOAD : BOOT;startFrames = 0; }
+void TPEStart(void) {
+    starting = TPEIsBASIC() ? WAITS_FOR_CLOAD : BOOT;startFrames = 0;
+    if (starting == BOOT) MEMTakeOutBASIC();
+}
+
+bool TPEIsBooting(void) { return starting == BOOT; }
 
 void TPEUpdate(void) {
     isListening = reads >= LISTEN_READS;reads = 0;

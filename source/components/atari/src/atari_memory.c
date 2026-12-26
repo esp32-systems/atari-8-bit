@@ -164,6 +164,15 @@ void MEMReset(void) {
     _Map();
 }
 
+/**
+ * @brief      Take BASIC's cartridge out, until the next reset. (Where it is built in, OPTION is held instead.)
+ */
+void MEMTakeOutBASIC(void) {
+    if (ATAGetModelInfo(atari.model)->hasBASIC) return;
+    basic = NULL;
+    _Map();
+}
+
 uint8_t MEMPeek(uint16_t a) {
     const uint8_t *p = readPage[a >> 8];
     return (p == NULL) ? 0xFF : p[a & 0xFF];

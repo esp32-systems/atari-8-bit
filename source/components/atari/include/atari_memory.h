@@ -34,6 +34,7 @@ void MEMSetCartridge(const uint8_t *low,const uint8_t *high);                   
 bool MEMHasCartridge(void);                                                         // at $A000
 void MEMSetTrap(bool on);                                                           // Stop at SIOV
 const uint8_t *const *MEMGetAnticPages(void);
+void MEMTakeOutBASIC(void);                                                         // Its cartridge, until the next reset
 uint8_t MEMPeek(uint16_t address);                                                  // As the CPU sees it, but not the chips
 void MEMPoke(uint16_t address,uint8_t d);                                           // RAM, whatever is over it
 void CPUReset6502(void);
