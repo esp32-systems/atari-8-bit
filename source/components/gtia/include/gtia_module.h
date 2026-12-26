@@ -40,12 +40,13 @@ typedef struct {
     const uint8_t *field;                                                           // This line's, from ANTIC, or NULL in the vertical blank
     int at;                                                                         // Drawn up to this colour clock
     bool hasObjects;                                                                // There is something in this :
-    uint8_t objects[GTI_LINE + GTI_MARGIN];                                         // The players and missiles in this line
-    uint8_t pixels[GTI_PIXELS];                                                     // The line, as the Atari's colours
+    uint8_t objects[GTI_LINE + GTI_MARGIN] __attribute__((aligned(4)));                                         // The players and missiles in this line
+    uint8_t pixels[GTI_PIXELS] __attribute__((aligned(4)));                                                  // The line, as the Atari's colours
 } GTIA;
 
 void GTIReset(GTIA *g,bool isPAL);
 void GTIStartLine(GTIA *g,const uint8_t *field);                                    // GTI_LINE of them, which stay there
+bool GTIIsPlain(const GTIA *g);                                                     // None of the line is drawn, and only its field and the colours will matter
 void GTIRun(GTIA *g,int clock);                                                     // Draw up to a colour clock
 uint8_t GTIRead(GTIA *g,int reg);                                                   // (Run it first.)
 void GTIWrite(GTIA *g,int reg,uint8_t d);

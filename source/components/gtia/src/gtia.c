@@ -123,29 +123,39 @@ static void KEEPINRAM(_DrawArtifacts)(const GTIA *g,const uint8_t *field,uint8_t
     out[1] = right ? ((left || after) ? on : odd) : (left && after) ? even : off;
 }
 
+/**
+ * @brief      Four colour clocks with no players, as eight pixels.
+ */
+static inline void _DrawFour(uint32_t field,const uint8_t *colours,uint8_t off,uint8_t on,uint32_t *out) {
+    for (int i = 0;i < 2;i++,field >>= 16) {
+        const uint32_t a = field & 0xFF,b = (field >> 8) & 0xFF;
+        if (((a | b) & PF_HIGH) == 0) { out[i] = colours[a] * 0x0101u | (colours[b] * 0x0101u) << 16;continue; }
+        const uint32_t left = (a < PF_HIGH) ? colours[a] * 0x0101u : ((a & 2) ? on : off) | (uint32_t)((a & 1) ? on : off) << 8;
+        const uint32_t right = (b < PF_HIGH) ? colours[b] * 0x0101u : ((b & 2) ? on : off) | (uint32_t)((b & 1) ? on : off) << 8;
+        out[i] = left | right << 16;
+    }
+}
+
 static void KEEPINRAM(_Draw)(GTIA *g,int from,int to) {
     if (g->prior & MODES) { _DrawModes(g,from,to);return; }
     uint8_t *out = g->pixels + (from - GTI_FIRST) * 2;
-    const uint8_t *field = g->field + from,*end = g->field + to;
     const uint8_t colours[5] = { g->colour[BACKGROUND],g->colour[0],g->colour[1],g->colour[2],g->colour[3] };
     const uint8_t off = g->colour[2],on = (off & 0xF0) | (g->colour[1] & 0x0F);     // High resolution is PF2's colour, or that with PF1's brightness.
-    if (!g->hasObjects) {
-        for (;field < end;field++,out += 2) {
-            const uint8_t f = *field;
-            if (f < PF_HIGH) out[0] = out[1] = colours[f];
-            else if (g->artifacts != 0) _DrawArtifacts(g,field,out,off,on);
-            else { out[0] = (f & 2) ? on : off;out[1] = (f & 1) ? on : off; }
-        }
-        return;
-    }
-    const uint8_t *objects = g->objects + from;
     int lastKey = -1;
     uint8_t mixed = 0;
-    for (;field < end;field++,objects++,out += 2) {
-        const uint8_t f = *field,o = *objects;
+    uint32_t last = UINT32_MAX,eight[2] = { 0,0 };                                  // The last four, as they are often the same
+    for (int x = from;x < to;x++,out += 2) {
+        if ((x & 3) == 0 && x + 4 <= to && g->artifacts == 0 && (!g->hasObjects || *(const uint32_t *)(g->objects + x) == 0)) {
+            const uint32_t four = *(const uint32_t *)(g->field + x);
+            if (four != last) { _DrawFour(four,colours,off,on,eight);last = four; }
+            ((uint32_t *)out)[0] = eight[0];((uint32_t *)out)[1] = eight[1];
+            x += 3;out += 6;
+            continue;
+        }
+        const uint8_t f = g->field[x],o = g->hasObjects ? g->objects[x] : 0;
         if (o == 0) {
             if (f < PF_HIGH) out[0] = out[1] = colours[f];
-            else if (g->artifacts != 0) _DrawArtifacts(g,field,out,off,on);
+            else if (g->artifacts != 0) _DrawArtifacts(g,g->field + x,out,off,on);
             else { out[0] = (f & 2) ? on : off;out[1] = (f & 1) ? on : off; }
             continue;
         }
@@ -181,6 +191,12 @@ static void KEEPINRAM(_AddObject)(GTIA *g,int at,int width,uint8_t bits,int size
     g->hasObjects = true;
     for (int bit = 1 << (width - 1);bit != 0;bit >>= 1)
         for (int i = times[size];i > 0;i--,to++) if (bits & bit) *to |= mark;
+}
+
+bool KEEPINRAM(GTIIsPlain)(const GTIA *g) {
+    if (g->at != 0 || g->hasObjects) return false;
+    for (int i = 0;i < GTI_PLAYERS;i++) if ((g->player[i] != 0 && g->playerAt[i] < GTI_LINE) || (((g->missile >> (i * 2)) & 3) && g->missileAt[i] < GTI_LINE)) return false;
+    return true;
 }
 
 /**

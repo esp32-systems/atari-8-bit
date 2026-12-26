@@ -80,7 +80,7 @@ int main(void) {
     _Start(costs[0].list,4,0x22);ANTLine(&a,8);
     bool inOrder = true;
     for (int i = 1;i < a.free;i++) inOrder = inOrder && a.freeAt[i] > a.freeAt[i - 1];
-    _Check("The 6502's cycles are in order, and none is ANTIC's",inOrder && a.taken[1] && a.freeAt[0] == 0 && a.freeAt[1] == 2);
+    _Check("The 6502's cycles are in order, and none is ANTIC's",inOrder && a.freeAt[0] == 0 && a.freeAt[1] == 2);
 
     //
     //      What is drawn

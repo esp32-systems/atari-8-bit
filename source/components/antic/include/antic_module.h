@@ -36,11 +36,10 @@ typedef struct {
     int line;
     const uint8_t *const *pages;                                                    // The memory as it sees it
     uint8_t bytes[ANT_BYTES + 8];                                                   // Of the screen, kept for the mode's other lines
-    uint8_t field[ANT_ROOM];                                                        // The line, for the GTIA
-    uint8_t taken[ANT_CYCLES];                                                      // The cycles it takes in this one
+    uint8_t field[ANT_ROOM] __attribute__((aligned(4)));                                               // The line, for the GTIA
     uint8_t player[4],missile;                                                      // What it fetched for them
     bool hasPlayers,hasMissiles;
-    uint32_t shape;                                                                 // What taken was worked out for
+    uint32_t shape;                                                                 // What the next two were worked out for
     uint8_t freeAt[ANT_CYCLES + 1];                                                 // Where each of the 6502's is
     int free;                                                                       // How many it has
 } ANTIC;

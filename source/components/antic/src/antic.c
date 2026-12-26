@@ -61,6 +61,8 @@ static const struct { uint8_t rows,every;DRAWS how;uint8_t clocks; } modes[16] =
 //      A byte of the screen as four colour clocks, for each way it can be. Two are for the colour text, where bit 7 of
 //      the character makes colour 3 PF3 instead of PF2.
 //
+#define KNOWN           (16)                                                        // Kinds of line whose cycles are remembered
+
 typedef union { uint8_t clock[4];uint32_t all; } FOUR;
 static FOUR fourColours[2][256],high[256],twoColours[16];
 
@@ -118,25 +120,33 @@ static void KEEPINRAM(_TakeCycles)(ANTIC *a,int list,int start,int count,int eve
                            (a->hasPlayers << 22) | (a->hasMissiles << 23);
     if (shape == a->shape) return;
     a->shape = shape;
-    memset(a->taken,0,sizeof(a->taken));
-    if (a->hasMissiles) a->taken[0] = 1;
-    if (a->hasPlayers) memset(a->taken + 2,1,4);
-    if (list > 0) a->taken[1] = 1;
-    if (list > 1) a->taken[6] = a->taken[7] = 1;
+    static struct { uint32_t shape;int free;uint8_t freeAt[ANT_CYCLES + 1]; } known[KNOWN]; // Lines of text alternate between two or three.
+    const int which = (shape ^ (shape >> 5) ^ (shape >> 11) ^ (shape >> 20)) % KNOWN;
+    if (known[which].free != 0 && known[which].shape == shape) {
+        a->free = known[which].free;memcpy(a->freeAt,known[which].freeAt,sizeof(a->freeAt));
+        return;
+    }
+    static uint8_t taken[ANT_CYCLES];                                               // The cycles it takes in this one
+    memset(taken,0,sizeof(taken));
+    if (a->hasMissiles) taken[0] = 1;
+    if (a->hasPlayers) memset(taken + 2,1,4);
+    if (list > 0) taken[1] = 1;
+    if (list > 1) taken[6] = taken[7] = 1;
     for (int i = 0;i < count;i++) {
         const int at = start + i * every;
-        if (hasScreen && at < REFRESH_LAST) a->taken[at] = 1;
-        if (hasShapes && at + 3 < REFRESH_LAST) a->taken[at + 3] = 1;
+        if (hasScreen && at < REFRESH_LAST) taken[at] = 1;
+        if (hasShapes && at + 3 < REFRESH_LAST) taken[at + 3] = 1;
     }
     for (int i = 0,next = 0;i < REFRESHES;i++) {                                    // Refreshing the memory waits for a free cycle, and is lost if the next is due.
         int at = REFRESH_AT + i * 4;
         if (at < next) continue;
-        while (at < REFRESH_LAST && a->taken[at]) at++;
-        a->taken[at] = 1;next = at;
+        while (at < REFRESH_LAST && taken[at]) at++;
+        taken[at] = 1;next = at;
     }
     a->free = 0;
-    for (int i = 0;i < ANT_CYCLES;i++) if (!a->taken[i]) a->freeAt[a->free++] = i;
+    for (int i = 0;i < ANT_CYCLES;i++) if (!taken[i]) a->freeAt[a->free++] = i;
     a->freeAt[a->free] = ANT_CYCLES;
+    known[which].shape = shape;known[which].free = a->free;memcpy(known[which].freeAt,a->freeAt,sizeof(a->freeAt));
 }
 
 // *******************************************************************************************

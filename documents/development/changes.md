@@ -1,5 +1,11 @@
 # Changes, newest first
 
+## 26th December 2026
+
+- **Version 1.1.**
+- Empty disks, for DOS 2, and tapes can be made from the menu.
+- The machine takes far less of the board : 26% of core 0 in BASIC, where it was 52%.
+
 ## 25th December 2026
 
 - **Version 1.0.1.**

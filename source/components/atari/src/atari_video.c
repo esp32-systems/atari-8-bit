@@ -36,7 +36,9 @@
 #define COLOURS         (256)
 
 static volatile bool redraw = true;                                                 // The next frame, all of it
-static ATARILINE *seen;                                                             // The last frame's
+static struct { uint32_t a,b; } seen[ATARI_LINES];                                   // The last frame's : checksums
+
+#define TURN(x,n)       (((x) << (n)) | ((x) >> (32 - (n))))                        // A multiply only changes the bits above it
 static uint32_t colours[COLOURS];
 
 static void *_Allocate(int size,bool internal) {
@@ -65,15 +67,36 @@ void VIDSetPAL(bool on) {
     }
 }
 
+typedef struct { uint32_t a,b; } SUM;
+
 /**
- * @brief      Draw a line, if it isn't what is there already. A pixel is 3 across, so 4 of them are 9 words.
+ * @brief      Add to a checksum. It is of words, and then what bytes are left.
+ */
+static inline void _Add(SUM *s,const void *from,int size) {
+    const uint32_t *p = from;
+    for (;size >= 4;size -= 4,p++) { s->a = TURN(s->a ^ *p,13) * 0x9E3779B1u;s->b = TURN(s->b ^ *p,17) * 0x85EBCA6Bu; }
+    for (const uint8_t *q = (const uint8_t *)p;size > 0;size--,q++) { s->a = TURN(s->a ^ *q,13) * 0x9E3779B1u;s->b = TURN(s->b ^ *q,17) * 0x85EBCA6Bu; }
+}
+
+/**
+ * @brief      Is a line to be drawn ? Not if it was made from the same as what is there already. It is known by a checksum, in
+ *             memory on the chip : on the board, copying the line to the queue takes longer than making that. Ask for each line of
+ *             a frame, in turn, and draw it if this is true.
+ */
+bool KEEPINRAM(VIDIsWanted)(int line,const void *from,int size,const void *more,int moreSize) {
+    static bool all = false;
+    if (line == 0) { all = redraw;redraw = false; }
+    SUM s = { size,1 };
+    _Add(&s,from,size);_Add(&s,more,moreSize);
+    if (!all && seen[line].a == s.a && seen[line].b == s.b) return false;
+    seen[line].a = s.a;seen[line].b = s.b;
+    return true;
+}
+
+/**
+ * @brief      Draw a line. A pixel is 3 across, so 4 of them are 9 words.
  */
 static void KEEPINRAM(_Do)(const ATARILINE *l) {
-    static bool all = false;
-    if (l->line == 0) { all = redraw;redraw = false; }
-    ATARILINE *was = &seen[l->line];
-    if (!all && memcmp(was,l,sizeof(*l)) == 0) return;
-    *was = *l;
     uint8_t *buffer = DSPRowBuffer();
     uint32_t *to = (uint32_t *)(buffer + LEFT);
     const uint8_t *p = l->pixels + SKIP;
@@ -95,13 +118,19 @@ static void KEEPINRAM(_Do)(const ATARILINE *l) {
 #ifdef RUNTIME
 
 static bool _QueueInitialise(void) { return true; }
-void VIDLine(const ATARILINE *l) { _Do(l); }
+void VIDLine(int line,const uint8_t *pixels) {
+    static ATARILINE l;
+    memcpy(l.pixels,pixels,GTI_PIXELS);l.line = line;
+    _Do(&l);
+}
 bool VIDReady(void) { return true; }
 void VIDFlush(void) { }
+void VIDFrame(void) { }
 
 #else
 
 #define JOBS            (256)                                                       // More than a frame, and a power of 2
+#define MOST_LEFT       (64)                                                        // Of the last frame, for another to be drawn
 #define WAKE_AT         (8)                                                         // Waking the task costs more than queueing.
 #define VIDEO_CORE      (1)
 #define VIDEO_PRIORITY  (3)                                                         // Below the sound's and USB's
@@ -125,14 +154,17 @@ static void KEEPINRAM(_Task)(void *arg) {
 
 static void KEEPINRAM(_Wake)(void) { if (GET(sleeping)) xTaskNotifyGive(task); }
 
-void KEEPINRAM(VIDLine)(const ATARILINE *l) {
+void KEEPINRAM(VIDLine)(int line,const uint8_t *pixels) {
     if (added - GET(taken) >= JOBS) { _Wake();while (added - GET(taken) >= JOBS) { } }
-    jobs[added % JOBS] = *l;
+    ATARILINE *l = &jobs[added % JOBS];
+    memcpy(l->pixels,pixels,GTI_PIXELS);l->line = line;
     SET(added,added + 1);
-    if (l->line == ATARI_LINES - 1 || added - GET(taken) >= WAKE_AT) _Wake();
+    if (added - GET(taken) >= WAKE_AT) _Wake();
 }
 
-bool KEEPINRAM(VIDReady)(void) { return GET(taken) == GET(added); }
+bool KEEPINRAM(VIDReady)(void) { return added - GET(taken) < MOST_LEFT; }
+
+void KEEPINRAM(VIDFrame)(void) { if (GET(taken) != added) _Wake(); }
 
 /**
  * @brief      Wait until everything queued is drawn, as the frame buffer is wanted.
@@ -140,7 +172,7 @@ bool KEEPINRAM(VIDReady)(void) { return GET(taken) == GET(added); }
 void VIDFlush(void) {
     if (xTaskGetCurrentTaskHandle() == task) return;                                // (It is the drawing that wants it.)
     _Wake();
-    while (!VIDReady()) vTaskDelay(1);
+    while (GET(taken) != added) vTaskDelay(1);
 }
 
 static bool _QueueInitialise(void) {
@@ -154,8 +186,7 @@ static bool _QueueInitialise(void) {
 #endif
 
 bool VIDInitialise(void) {
-    seen = _Allocate(ATARI_LINES * sizeof(ATARILINE),false);
-    return seen != NULL && _QueueInitialise();
+    return _QueueInitialise();
 }
 
 

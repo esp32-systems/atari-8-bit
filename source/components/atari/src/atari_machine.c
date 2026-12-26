@@ -256,12 +256,31 @@ static void KEEPINRAM(_RunTo)(int cycle) {
 }
 
 /**
+ * @brief      The rest of a line's picture, once the 6502 has done all that it will to it. Most lines are the same as in the last
+ *             frame. One with no players is known from what ANTIC sent and the colours, so then it needn't be made at all.
+ */
+static void KEEPINRAM(_Picture)(int line,bool draw) {
+    enum { SIDE = 4 };                                                              // Artifact colours come from the dots each side.
+    GTIA *g = &atari.gtia;
+    if (GTIIsPlain(g)) {
+        if (!draw) return;
+        const uint8_t made[12] __attribute__((aligned(4))) = { g->colour[0],g->colour[1],g->colour[2],g->colour[3],g->colour[4],g->prior,
+                                     g->playerColour[0],g->playerColour[1],g->playerColour[2],g->playerColour[3],g->artifacts };
+        if (!VIDIsWanted(line,g->field + GTI_FIRST - SIDE,GTI_CLOCKS + SIDE * 2,made,sizeof(made))) return;
+        GTIRun(g,GTI_LINE);
+    } else {
+        GTIRun(g,GTI_LINE);
+        if (!draw || !VIDIsWanted(line,g->pixels,GTI_PIXELS,NULL,0)) return;
+    }
+    VIDLine(line,g->pixels);
+}
+
+/**
  * @brief      Run a frame.
  *
  * @param[in]  draw  Show it
  */
 void KEEPINRAM(ATARunFrame)(bool draw) {
-    static ATARILINE l;
     ANTIC *a = &atari.antic;
     const int now = turbo ? turboRate : 1;
     KEYUpdate();_Joysticks();TPEUpdate();
@@ -285,8 +304,7 @@ void KEEPINRAM(ATARunFrame)(bool draw) {
         }
         _RunTo(ANT_CYCLES);
         if (isPicture) {
-            GTIRun(&atari.gtia,GTI_LINE);
-            if (draw) { l.line = line - ANT_FIRST_LINE;memcpy(l.pixels,atari.gtia.pixels,GTI_PIXELS);VIDLine(&l); }
+            _Picture(line - ANT_FIRST_LINE,draw);
         }
         lineStart += ANT_CYCLES;
     }

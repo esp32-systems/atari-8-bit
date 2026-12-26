@@ -97,6 +97,7 @@ bool ATAUpdate(void) {
     #endif
     if (draw) { lastDrawn = now;statistics.drawn++; }
     ATARunFrame(draw);
+    VIDFrame();
     statistics.frames++;
     const int taken = COMClockMicroseconds() - now;
     statistics.busy += taken;

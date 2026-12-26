@@ -10,7 +10,7 @@ These were got into play, and answered the joystick or keys.
 | --- | --- |
 | Alley Cat, Archon, Boulder Dash, Centipede, Choplifter, Donkey Kong, Drol, Encounter!, Fort Apocalypse, Joust, Lode Runner, Miner 2049er, Montezuma's Revenge, Pac-Man, Spelunker, Star Raiders | |
 | Ballblazer, The Eidolon, Rescue on Fractalus | |
-| Dimension X | WSYNC to the cycle, and colours changed in the middle of a line |
+| Dimension X | | WSYNC to the cycle, and colours changed in the middle of a line |
 | Koronis Rift | Its own disk loader, on POKEY's serial port. It takes about 35 seconds after the title, as it would |
 | Mirax Force | POKEY's timers |
 | Satan's Hollow | When WSYNC ends. The picture is as MAME's |
@@ -23,17 +23,17 @@ The owner tried these on the Olimex board, and they work : Dimension X and Ballb
 
 All eight keep to 60 frames a second, with every frame drawn. This is how much of core 0 the machine takes, over 3 seconds :
 
-| Program | Core 0 |
-| --- | --- |
-| BASIC | 52% |
-| Ghostbusters, its title | 49% |
-| Boulder Dash | 49% |
-| Joust | 51% |
-| Ultima II | 54% |
-| Dimension X | 54%, and its title 57% |
-| Yoomp!, before a level | 55%, and its title 61% |
-| Ballblazer | 62% |
-| International Karate, its demonstration | 63% |
+| Program | Core 0 | In version 1.0 |
+| --- | --- | --- |
+| BASIC | 26% | 52% |
+| Ghostbusters, its title | 27% | 49% |
+| Boulder Dash | 44% | 49% |
+| Joust | 37% | 51% |
+| Ultima II | 41% | 54% |
+| Dimension X | | 54%, and its title 57% |
+| Yoomp!, its title | 46% | 61% |
+| Ballblazer | 34% | 62% |
+| International Karate, its demonstration | | 63% |
 
 ## Started
 
@@ -53,3 +53,7 @@ Clonus : side A stops at an empty screen, as it does in MAME. Side B is a DOS di
 
 - Protected disks (`.atx`) : there are none in the archive, and they can't be read.
 - Four joysticks at once.
+
+## Version 1.1
+
+DOS 2.0S saves to an empty disk from the menu, and lists it. BASIC saves to an empty tape. 48 disks and programs end with the same picture as in version 1.0.1, with and without artifact colours.

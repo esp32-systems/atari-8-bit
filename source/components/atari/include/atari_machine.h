@@ -47,7 +47,7 @@ typedef struct {
 } ATARI;
 extern ATARI atari;
 
-typedef struct { uint8_t line,pixels[GTI_PIXELS]; } ATARILINE;
+typedef struct { uint8_t pixels[GTI_PIXELS],line; } __attribute__((aligned(4))) ATARILINE;
 
 typedef struct {
     uint64_t cycles,busy;                                                           // CPU cycles, and microseconds
@@ -93,10 +93,12 @@ ATARISTATISTICS *ATAGetStatistics(void);
 //      atari_video.c
 bool VIDInitialise(void);
 bool VIDReady(void);                                                                // The last frame has all been drawn
+void VIDFrame(void);                                                                // One has ended
 void VIDFlush(void);                                                                // Wait until it has
 void VIDRedraw(void);                                                               // All of the next
 void VIDSetPAL(bool on);                                                            // Its colours
-void VIDLine(const ATARILINE *l);
+bool VIDIsWanted(int line,const void *from,int size,const void *more,int moreSize); // Of a frame's lines, each in turn : is what it is made from new ?
+void VIDLine(int line,const uint8_t *pixels);
 //      atari_keyboard.c
 enum { PAD_UP = 1,PAD_DOWN = 2,PAD_LEFT = 4,PAD_RIGHT = 8,PAD_FIRE = 16 };
 enum { CONSOLE_START = 1,CONSOLE_SELECT = 2,CONSOLE_OPTION = 4 };
