@@ -170,6 +170,7 @@ static int _Length(const DISK *d,uint8_t command,int sector,bool *isWrite) {
 }
 
 static void _Read(DISK *d,uint8_t command,int sector,uint8_t *to) {
+    STGLoading();
     switch (command) {
         case 'R':   memcpy(to,d->data + _Offset(d,sector),_SizeOf(d,sector));break;
         case 'S':
