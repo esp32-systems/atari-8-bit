@@ -21,7 +21,7 @@ It needs a C compiler, CMake and SDL3. `build/atari8 --help` lists the options.
 | `-tape <path>` | A tape on the storage. If it isn't there, it is an empty one, to save on |
 | `-a` `-b` `-c` `-d` `<path>` | A disk on the storage, in drive 1 to 4 |
 | `-artifacts` `-artifacts2` | The colours that an NTSC television makes of high resolution, which Choplifter, Drol and others are drawn for. The second has them the other way round |
-| `-realdisk` | Disks and tapes at their real speed. Some games have loaders of their own, which always go at that speed |
+| `-realdisk` | Disks and tapes at their real speed. If not, everything goes flat out while a tape is read. A disk game with a loader of its own always goes at the real speed |
 | `-turbo` | The 6502 as fast as it will go |
 | `-speed <n>` | Times real speed, 1 to 16. 0 is flat out |
 | `-type <text>` | Type it when BASIC is ready. `\n` is RETURN |
@@ -50,6 +50,6 @@ It chooses the model, the television, artifact colours, BASIC, the disks, the ta
 | | |
 | --- | --- |
 | `.atr` `.xfd` | Disks. What is written to them is saved, a second after the last of it. "(make an empty one here)" in the menu makes one, ready for DOS 2 to save to |
-| `.cas` | Tapes. "(make an empty one here)" makes one to save on. "Restart, and load it" in the menu does the rest : it takes about half a minute, as the Atari waits for the tape to start. CSAVE and the like go on the end of it |
+| `.cas` | Tapes. "(make an empty one here)" makes one to save on. "Restart, and load it" in the menu does the rest : it all goes flat out while the tape is being read, so it takes some seconds. CSAVE and the like go on the end of it |
 | `.xex` `.com` | Programs. They are loaded without DOS |
 | `.car` `.rom` `.bin` | Cartridges. Without a `.car` header, only 8K and 16K ones |

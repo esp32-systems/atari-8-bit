@@ -137,6 +137,7 @@ void TPEReset(void);                                                            
 void TPEUpdate(void);                                                               // Each frame
 void TPESetMotor(bool on);
 bool TPEIsMoving(void);
+bool TPEIsTurning(void);                                                            // The quick way, and it has just been listened to
 void TPERun(int64_t now);
 int64_t TPENext(void);
 bool TPEIsLow(int64_t now);                                                         // The signal

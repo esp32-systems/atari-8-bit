@@ -79,14 +79,19 @@ bool ATAUpdate(void) {
     const uint64_t now = COMClockMicroseconds();
     const uint32_t frameTime = (uint32_t)((int64_t)atari.antic.lines * ANT_CYCLES * 1000000 / ATAClockRate());
     bool draw = true;
-    if (speed != 0) {
-        uint64_t due = startTime + (ATAClock() - startClock) * 1000000 / ATAClockRate() / speed;
+    static bool wasTurning = false;                                                 // Flat out while a tape is
+    const bool isTurning = TPEIsTurning();
+    if (wasTurning && !isTurning) _StartAgain();
+    wasTurning = isTurning;
+    const int times = isTurning ? 0 : speed;
+    if (times != 0) {
+        uint64_t due = startTime + (ATAClock() - startClock) * 1000000 / ATAClockRate() / times;
         if (now < due) return false;
         if (now - due > frameTime * 10) { _StartAgain();due = now; }                // Far too late : start again from here.
         _KeepInStep(due,frameTime);
         draw = now - due < frameTime || now - lastDrawn >= LATE_US;
     }
-    if (speed != 1) draw = now - lastDrawn >= SEEN_US;
+    if (times != 1) draw = now - lastDrawn >= SEEN_US;
     if (!VIDReady()) draw = false;                                                  // The machine never waits for the picture.
     if (drawNext) { drawNext = false;draw = true; }
     #ifdef CPU_DEBUGGER
@@ -101,7 +106,7 @@ bool ATAUpdate(void) {
     statistics.frames++;
     const int taken = COMClockMicroseconds() - now;
     statistics.busy += taken;
-    if (speed != 0) ATAAdjustTurbo(taken,frameTime / speed * TURBO_PERCENT / 100);
+    if (times != 0) ATAAdjustTurbo(taken,frameTime / times * TURBO_PERCENT / 100);
     if (framesLeft != 0) framesLeft--;
     return true;
 }

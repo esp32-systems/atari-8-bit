@@ -34,6 +34,7 @@
 #define BOOT_HOLD       (120)                                                       // Frames that START is held
 #define BOOT_EVERY      (60)                                                        // Then RETURN this often, until the motor goes on,
 #define BOOT_MOST       (3000)                                                      // or this
+#define WANTED_SECONDS  (25)                                                        // It is still being loaded this long after (the ROM waits 20)
 #define RUN_AFTER       (60)                                                        // The motor has been off this long : it has loaded.
 
 static char where[FS_MAXFILENAMESIZE+1] = "";
@@ -44,7 +45,7 @@ static bool isMotorOn = false,isChanged = false;
 static int quiet = 0;                                                               // Frames since something was recorded
 static int reads = 0;                                                               // Of the signal, in this frame
 static bool isListening = false;                                                    // Something was, in the last
-static int64_t motorSince = 0,sentUntil = 0;
+static int64_t motorSince = 0,sentUntil = 0,wantedAt = 0;                           // When it was last listened to
 static int blockAt = -1,blockBaud = 0,recordedBaud = 0;                             // What is being recorded : where its block is in the file
 static enum { NO_START,BOOT,WAITS_FOR_CLOAD,CLOADS } starting = NO_START;
 static int startFrames = 0;
@@ -119,7 +120,7 @@ void TPERewind(void) {
 void KEEPINRAM(TPESetMotor)(bool on) {
     if (on == isMotorOn) return;
     const int64_t now = ATAClock();
-    isMotorOn = on;motorSince = sentUntil = now;blockAt = -1;
+    isMotorOn = on;motorSince = sentUntil = wantedAt = now;blockAt = -1;
     if (data != NULL) TAPSetMotor(&tape,on,now);
 }
 
@@ -132,7 +133,7 @@ static bool _IsHeld(int64_t now) {
 
 void KEEPINRAM(TPERun)(int64_t now) {
     if (!isMotorOn || data == NULL) return;
-    if (_IsHeld(now)) TAPHold(&tape,now + LEAD_MS * tape.clock / 1000);
+    if (_IsHeld(now)) TAPHold(&tape,now + LEAD_MS * tape.clock / 1000); else wantedAt = now;
     int d;
     while ((d = TAPRun(&tape,now)) >= 0) POKReceive(&atari.pokey,d);
 }
@@ -223,6 +224,13 @@ int TPEWrite(uint16_t from,int count) {
 }
 
 bool TPEIsMoving(void) { return isMotorOn; }
+
+/**
+ * @return     true if it can all go flat out. Some games leave the motor on, and play : they don't listen to it.
+ */
+bool TPEIsTurning(void) {
+    return DSKGetFast() && isMotorOn && data != NULL && !TAPIsAtEnd(&tape) && ATAClock() - wantedAt < (int64_t)WANTED_SECONDS * tape.clock;
+}
 
 // *******************************************************************************************
 //

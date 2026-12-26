@@ -2,6 +2,7 @@
 
 ## 26th December 2026 : since version 1.1
 
+- **Tapes load in seconds** : everything goes flat out while one is being read, where the Atari waited at its real speed. "Disks and tapes" in the menu has the real speed too.
 - **In a list of files, a letter goes to the first name that starts with it**, and again to the next.
 
 ## 26th December 2026
