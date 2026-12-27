@@ -141,7 +141,7 @@ static void _Information(int item,const char **name,char *value) {
     *name = names[item];
     switch (item) {
         case 0:     sprintf(value,"%d",ATALine());break;
-        case 1:     sprintf(value,"%d",(int)(ATAClock() % ANT_CYCLES));break;
+        case 1:     sprintf(value,"%d",ATALine() * ANT_CYCLES + (int)(ATAClock() % ANT_CYCLES));break;
         case 2:     sprintf(value,"%04X",atari.antic.list);break;
         case 3:     sprintf(value,"%02X",atari.antic.instruction);break;
         case 4:     sprintf(value,"%02X",atari.antic.dmactl);break;

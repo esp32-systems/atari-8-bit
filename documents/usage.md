@@ -41,6 +41,21 @@ It needs a C compiler, CMake and SDL3. `build/atari8 --help` lists the options.
 
 Gamepads are the joysticks. The number pad is the first one too : 8, 2, 4 and 6, with 0 or the right Alt to fire.
 
+## The debugger
+
+| | |
+| --- | --- |
+| Scroll Lock | Stop, and run again |
+| F5, Escape | Run |
+| F7, F8 | One instruction, or over a call |
+| F9 | A breakpoint at the top line, or none |
+| F2 | Back to where it is |
+| F1 | Restart |
+| F3, then F4 and F6 | The memory is a page of the RAM, and the one before or after |
+| 0-9, A-F | The code's address. With Shift, the memory's |
+| Up, Down | The memory, a screenful back or on |
+| Tab, held | The picture |
+
 ## The menu
 
 It chooses the model, the television, artifact colours, BASIC, the disks, the tape, and the program or cartridge. Most are used from the next restart. What you choose is kept in `atari8.cfg`, which on the board is in `/atari8` on the SD card.
@@ -53,3 +68,11 @@ It chooses the model, the television, artifact colours, BASIC, the disks, the ta
 | `.cas` | Tapes. "(make an empty one here)" makes one to save on. "Restart, and load it" in the menu does the rest : it all goes flat out while the tape is being read. The real computer reads it, so it takes as long as the CPU needs for that. A tape that starts by itself is started without BASIC. CSAVE and the like go on the end of it |
 | `.xex` `.com` | Programs. They are loaded without DOS |
 | `.car` `.rom` `.bin` | Cartridges. Without a `.car` header, only 8K and 16K ones |
+
+## Controlling it from the PC
+
+`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
+
+```
+control.py shot   save the display, as shot.png
+```
