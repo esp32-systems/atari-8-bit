@@ -2,7 +2,7 @@
 
 ## Not released yet
 
-- **Its directories on the SD card have the same name as the project** : `/atari8` is now `/atari-8-bit`, and `/roms/atari8` is `/roms/atari-8-bit`. Rename yours, or it won't find your files.
+- **On the SD card, everything is in `/atari-8-bit`** : the ROMs in `/atari-8-bit/system`, which were in `/roms`. It was `/atari8` for the rest. Move yours, or it won't find them.
 
 ## 28th December 2026 : version 1.3
 
