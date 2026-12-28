@@ -2,10 +2,10 @@
 
 They are copyright, and aren't here.
 
-**`/roms/atari8/` on the SD card**, each as a file of its own, with the name it has below.
+**`/roms/atari-8-bit/` on the SD card**, each as a file of its own, with the name it has below.
 
 - They can be sent to a board that is running, even one that is waiting for them : `python3 source/scripts/control.py roms`. One that is already running a machine must be restarted to use new ones.
-- **On the PC** the "SD card" is the `-storage` directory, so it is `roms/atari8/` in that. If they aren't there, `build/roms/atari8/`, beside the program, is looked in.
+- **On the PC** the "SD card" is the `-storage` directory, so it is `roms/atari-8-bit/` in that. If they aren't there, `build/roms/atari-8-bit/`, beside the program, is looked in.
 
 **Only the ones of the model you use are needed.** If the model that is chosen hasn't got its ROMs, it starts as the first that has. The menu leaves out the others, and says which files they need.
 
@@ -39,7 +39,7 @@ BASIC is never needed to start.
 
 The names are MAME's, but for `basica.rom`. The sums are of the files that the owner supplied, on 25th December 2026. MAME lists them with the same CRC-32s, but marks the 400's, 800's and 1200XL's as not known to be good.
 
-If you have them in a zip file or a directory, whatever they are called, this finds them by their sums and puts them in `build/roms/atari8` :
+If you have them in a zip file or a directory, whatever they are called, this finds them by their sums and puts them in `build/roms/atari-8-bit` :
 
 ```
 python3 source/scripts/getroms.py <zip file or directory>

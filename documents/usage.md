@@ -58,7 +58,7 @@ Gamepads are the joysticks. The number pad is the first one too : 8, 2, 4 and 6,
 
 ## The menu
 
-It chooses the model, the television, artifact colours, BASIC, the disks, the tape, and the program or cartridge. Most are used from the next restart. What you choose is kept in `atari8.cfg`, which on the board is in `/atari8` on the SD card.
+It chooses the model, the television, artifact colours, BASIC, the disks, the tape, and the program or cartridge. Most are used from the next restart. What you choose is kept in `atari8.cfg`, which on the board is in `/atari-8-bit` on the SD card.
 
 ## Files
 

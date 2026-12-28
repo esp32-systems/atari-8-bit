@@ -12,13 +12,13 @@
 #
 #       python3 getroms.py <zip file or directory> [directory]
 #
-#       The second is build/roms/atari8 if not given, where the PC's emulator looks as well as in
-#       /roms/atari8 on its storage. "control.py roms" sends them from there to the SD card. They are
+#       The second is build/roms/atari-8-bit if not given, where the PC's emulator looks as well as in
+#       /roms/atari-8-bit on its storage. "control.py roms" sends them from there to the SD card. They are
 #       known by their SHA-256. Any that aren't there are listed. See documents/roms.md.
 #
 import hashlib,os,sys,zipfile
 
-TARGET = os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../build/roms/atari8")
+TARGET = os.path.join(os.path.dirname(os.path.abspath(__file__)),"../../build/roms/atari-8-bit")
 MOST = 65536                                                                    # Bigger files aren't looked at
 ROMS = {                                                                        # Their SHA-256s
     "a77050b2d81db2d11eaa3dbafd8ec2531b478abcc3bcc4b0d846b634e885edb1":"co61598b.rom",

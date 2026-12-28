@@ -171,7 +171,7 @@ static bool _CheckROMs(void) {
     missing = ATAMissingROMs(ATAGetModel());
     for (int i = 0;i < ATARI_ROMS;i++) if (strstr(missing,roms[i].name) != NULL) roms[i].isOptional = false;
     CTLSetWaiting(true);
-    if (!ROMLoad("atari8",roms,CTLUpdate)) return false;
+    if (!ROMLoad("atari-8-bit",roms,CTLUpdate)) return false;
     ATASetROMs(roms);
     CTLSetWaiting(false);
     return true;
@@ -184,7 +184,7 @@ int MAINPROGRAM(void) {
     SNDInitialise();
     NETInitialise();
     if (!ATAInitialise()) { LOG("Not enough memory");return 1; }
-    if (!ROMLoad("atari8",roms,CTLUpdate)) return 1;
+    if (!ROMLoad("atari-8-bit",roms,CTLUpdate)) return 1;
     ATASetROMs(roms);
     if (AUDInitialise(SNDGetSampleFrequency())) SNDSetSource(AUDFill);
     INPInitialise();
