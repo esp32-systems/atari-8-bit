@@ -2,10 +2,10 @@
 
 They are copyright, and aren't here.
 
-**`/atari-8-bit/system/` on the SD card**, each as a file of its own, with the name it has below.
+**`/systems/roms/atari-8-bit/` on the SD card**, each as a file of its own, with the name it has below.
 
 - They can be sent to a board that is running, even one that is waiting for them : `python3 source/scripts/control.py roms`. One that is already running a machine must be restarted to use new ones.
-- **On the PC** the "SD card" is the `-storage` directory, so it is `atari-8-bit/system/` in that. If they aren't there, `build/roms/atari-8-bit/`, beside the program, is looked in.
+- **On the PC** the "SD card" is the `-storage` directory, so it is `systems/roms/atari-8-bit/` in that. If they aren't there, `build/roms/atari-8-bit/`, beside the program, is looked in.
 
 **Only the ones of the model you use are needed.** If the model that is chosen hasn't got its ROMs, it starts as the first that has. The menu leaves out the others, and says which files they need.
 

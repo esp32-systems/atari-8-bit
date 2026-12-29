@@ -24,7 +24,7 @@ Numbers are in hex (`$` or `0x` may go before them, `#` for decimal), but counts
 | `rm <file> ...` | delete files, or empty directories |
 | `mv <old> <new>` | rename a file |
 | `mkdir <dir>` | make a directory |
-| `roms [local dir]` | put the ROMs in /atari-8-bit/system (from build/roms/atari-8-bit) |
+| `roms [local dir]` | put the ROMs in /systems/roms/atari-8-bit (from build/roms/atari-8-bit) |
 
 ## Disks, tapes and cartridges
 
