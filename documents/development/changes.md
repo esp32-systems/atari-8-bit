@@ -1,5 +1,9 @@
 # Changes, newest first
 
+## Since version 1.4
+
+- **A quick tap of Scroll Lock always stops it for the debugger**, and quick taps of the debugger's own keys work too. One that was let go before the debugger looked was missed.
+
 ## 28th December 2026 : version 1.4
 
 - **On the SD card, everything is in `/atari-8-bit`** : the ROMs in `/atari-8-bit/system`, which were in `/roms`. It was `/atari8` for the rest. Move yours, or it won't find them.
