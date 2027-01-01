@@ -14,7 +14,7 @@ test: build/tapetest
 
 build/tapetest: tapetest.c $(wildcard ../src/*.[ch] ../include/*.h)
 	mkdir -p build
-	$(CC) -O2 -Wall -Werror -DRUNTIME -I../include -I../src -I../../common/include -o $@ tapetest.c ../src/tape.c -lm
+	$(CC) -O2 -Wall -Werror -DRUNTIME -I../include -I../src -I../../../shared/systems/common/include -o $@ tapetest.c ../src/tape.c -lm
 
 clean:
 	rm -rf build

@@ -14,7 +14,7 @@ test: build/antictest
 
 build/antictest: antictest.c $(wildcard ../src/*.[ch] ../include/*.h)
 	mkdir -p build
-	$(CC) -O2 -Wall -Werror -DRUNTIME -I../include -I../src -I../../common/include -I../../gtia/include -o $@ antictest.c ../src/antic.c -lm
+	$(CC) -O2 -Wall -Werror -DRUNTIME -I../include -I../src -I../../../shared/systems/common/include -I../../gtia/include -o $@ antictest.c ../src/antic.c -lm
 
 clean:
 	rm -rf build

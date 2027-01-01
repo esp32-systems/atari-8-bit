@@ -14,7 +14,7 @@ test: build/gtiatest
 
 build/gtiatest: gtiatest.c $(wildcard ../src/*.[ch] ../include/*.h)
 	mkdir -p build
-	$(CC) -O2 -Wall -Werror -DRUNTIME -I../include -I../src -I../../common/include -o $@ gtiatest.c ../src/gtia.c -lm
+	$(CC) -O2 -Wall -Werror -DRUNTIME -I../include -I../src -I../../../shared/systems/common/include -o $@ gtiatest.c ../src/gtia.c -lm
 
 clean:
 	rm -rf build
