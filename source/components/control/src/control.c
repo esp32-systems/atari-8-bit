@@ -433,6 +433,7 @@ static void _Tape(void) {
 static void _Program(void) {
     char name[FS_MAXFILENAMESIZE+1];
     if (argumentCount > 1 && (!_Name(1,name) || !PRGInsert((strcmp(name,"-") == 0) ? "" : name))) { _Error("open",0);return; }
+    if (argumentCount > 1) ATAReset();                                              // So it starts.
     _Reply("OK ");
     _AddHex((const uint8_t *)PRGWhere(),strlen(PRGWhere()));
 }
