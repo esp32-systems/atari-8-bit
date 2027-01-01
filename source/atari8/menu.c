@@ -94,7 +94,7 @@ static bool drawBox = true;                                                     
  */
 static void _StartAtHome(void) {
     FSOBJECTINFO info;
-    if (strcmp(directory,"/") == 0 && FSStatus("/atari-8-bit",&info) >= 0 && info.isDirectory) strcpy(directory,"/atari-8-bit");
+    if (strcmp(directory,"/") == 0 && FSStatus("/software/atari-8-bit",&info) >= 0 && info.isDirectory) strcpy(directory,"/software/atari-8-bit");
 }
 
 static void _Open(void);

@@ -29,7 +29,7 @@ JOYSTICK = { "up":1,"down":2,"left":4,"right":8,"fire":16 }
 PLAYERS = { "1":"1","2":"2","3":"3","4":"4" }
 DRIVES = { "a":"0","b":"1","c":"2","d":"3" }
 START_WORD = "PROGRAM"
-START_DIRECTORY = "/atari-8-bit"
+START_DIRECTORY = "/software/atari-8-bit"
 
 CONSOLE = { "start":1,"select":2,"option":4 }
 MODELS = [ "130xe","65xe","800xl","600xl","1200xl","800","400","xegs" ]              # atari_machine.h's order
