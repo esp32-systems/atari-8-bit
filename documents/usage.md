@@ -13,6 +13,8 @@ It needs a C compiler, CMake and SDL3. `build/atari8 --help` lists the options.
 
 | | |
 | --- | --- |
+| `<file>` | Start this file, from anywhere on the PC. It can be before or after the options |
+| `-start <file>` | Start one that is on the storage |
 | `-model <name>` | `130xe` (as it is without this), `65xe`, `800xl`, `600xl`, `1200xl`, `800`, `400`, `xegs` |
 | `-pal` `-ntsc` | Which television. It is NTSC without either |
 | `-basic` `-nobasic` | With BASIC, or not. On an XEGS, not is without its keyboard, so it starts Missile Command |
