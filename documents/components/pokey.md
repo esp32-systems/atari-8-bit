@@ -1,4 +1,4 @@
-# POKEY and the PIA : `components/pokey` and `components/pia`
+# POKEY and the PIA : `shared/parts/pokey` and `components/pia`
 
 - `pokey.c` is the timers, serial port, keyboard, paddles and random numbers. `pokey_sound.c` is the sound, which runs on the other core from a queue of writes. They share only `POKPeriod` and the noises.
 - Timers are kept as the time that each next reaches zero, so nothing has to count.

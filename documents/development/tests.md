@@ -4,10 +4,10 @@ All run on the PC. None needs the board, or ROMs. GitHub runs them all, each tim
 
 | | Against | How long | |
 | --- | --- | --- | --- |
-| `make -C source/components/cpu6502/test test` | Tests for each opcode | Under a minute | The 6502. It downloads them the first time |
-| `make -C source/components/antic/test test` | Worked out | Seconds | Lines, cycles, scrolling, what is drawn |
-| `make -C source/components/gtia/test test` | Worked out | Seconds | Colours, players, priorities, collisions, changes in a line |
-| `make -C source/components/pokey/test test` | Worked out | Seconds | Timers, noises, the serial port, the keyboard, frequencies |
+| `make -C source/shared/parts/6502/test test` | Tests for each opcode | Under a minute | The 6502. It downloads them the first time |
+| `make -C source/shared/parts/antic/test test` | Worked out | Seconds | Lines, cycles, scrolling, what is drawn |
+| `make -C source/shared/parts/gtia/test test` | Worked out | Seconds | Colours, players, priorities, collisions, changes in a line |
+| `make -C source/shared/parts/pokey/test test` | Worked out | Seconds | Timers, noises, the serial port, the keyboard, frequencies |
 | `make -C source/components/pia/test test` | Worked out | Seconds | Ports, control lines, interrupts |
 | `make -C source/components/tape/test test` | Worked out | Seconds | Bytes, times, the signal, odd files |
 

@@ -65,8 +65,8 @@ if (NOT EXISTS ${SHARED_DIR}/common)
 endif()
 
 include_directories(${LIBDIR}/include)
-foreach(part common display usb keyboard hid sound storage roms network cpu6502 pia antic gtia pokey tape atari control)
-    if (EXISTS ${LIBDIR}/${part})
+foreach(part common display usb keyboard hid sound storage roms network 6502 pia antic gtia pokey tape atari control)
+    if (EXISTS ${LIBDIR}/${part}/src)
         include_directories(${LIBDIR}/${part}/include)
     elseif (EXISTS ${SHARED_DIR}/${part})
         include_directories(${SHARED_DIR}/${part}/include)
@@ -124,11 +124,11 @@ file(GLOB_RECURSE SHARED_LIB
     "${SHARED_DIR}/roms/src/*.c"
     "${LIBDIR}/pia/src/*.c"
     "${LIBDIR}/tape/src/*.c"
-    "${LIBDIR}/cpu6502/src/*.c"
+    "${PARTS_DIR}/6502/src/*.c"
     "${LIBDIR}/atari/src/*.c"
-    "${LIBDIR}/antic/src/*.c"
-    "${LIBDIR}/gtia/src/*.c"
-    "${LIBDIR}/pokey/src/*.c"
+    "${PARTS_DIR}/antic/src/*.c"
+    "${PARTS_DIR}/gtia/src/*.c"
+    "${PARTS_DIR}/pokey/src/*.c"
     "${LIBDIR}/control/src/*.c"
     "${SHARED_DIR}/network/src/network.c")
 if (CPU_DEBUGGER)

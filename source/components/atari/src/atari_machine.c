@@ -156,7 +156,7 @@ static void _Joysticks(void) {
     const bool isXL = models[atari.model].isXL;
     atari.pia.in[PIA_A] = (uint8_t)~((KEYGetPad(0) & 15) | ((KEYGetPad(1) & 15) << 4));
     atari.pia.in[PIA_B] = isXL ? 0xFF : (uint8_t)~((KEYGetPad(2) & 15) | ((KEYGetPad(3) & 15) << 4));
-    for (int i = 0;i < 4;i++) atari.gtia.trigger[i] = (KEYGetPad(i) & PAD_FIRE) ? 0 : 1;
+    for (int i = 0;i < (isXL ? 2 : 4);i++) GTISetTrigger(&atari.gtia,i,(KEYGetPad(i) & PAD_FIRE) != 0);
     if (isXL) { atari.gtia.trigger[2] = atari.model != MODEL_XEGS || hasBASIC;      // (The XEGS has a keyboard : without one it starts its game.)
         atari.gtia.trigger[3] = MEMHasCartridge(); } // (That one says if there is a cartridge.)
 }

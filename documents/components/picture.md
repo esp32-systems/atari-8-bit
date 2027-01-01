@@ -1,4 +1,4 @@
-# The picture : `components/antic` and `components/gtia`
+# The picture : `shared/parts/antic` and `shared/parts/gtia`
 
 **ANTIC does a whole line at its start.** It reads the display list, players, screen and characters, and leaves a line of colour clocks, each a playfield number. It also lists the cycles that this took, which are the 6502's loss.
 
