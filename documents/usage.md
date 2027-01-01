@@ -34,7 +34,7 @@ It needs a C compiler, CMake and SDL3. `build/atari8 --help` lists the options.
 
 | | | | |
 | --- | --- | --- | --- |
-| F2 | OPTION | Print Screen | The menu |
+| F2 | OPTION | Ctrl-F11 | The menu |
 | F3 | SELECT | Scroll Lock | The debugger |
 | F4 | START | Ctrl-F12 | Turbo |
 | F5 | RESET | Ctrl-Escape | Restart |
@@ -73,7 +73,7 @@ It chooses the model, the television, artifact colours, BASIC, the disks, the ta
 
 ## Controlling it from the PC
 
-`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
+`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. In the Windows and Linux downloads it is beside the emulator, as `control.py`, and needs Python 3. It copies files, starts programs, presses keys, takes pictures, reads and changes memory, and measures the speed. [control.md](control.md) has all its commands, as `-h` does.
 
 ```
 control.py shot   save the display, as shot.png
